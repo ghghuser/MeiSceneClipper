@@ -17,6 +17,8 @@ internal static class CoreTests
         Check.Equal("1", ini.Values["a"], "ini 先の値を残す");
         Check.Equal("x\ny", ini.Values["b"], "ini 改行の復元");
         Check.Equal(1, ini.DuplicateKeys.Count, "ini 重複の検出");
+        var esc = IniFile.Parse("p=" + IniFile.Escape("D:\\new\\a.mp3\nB"));
+        Check.Equal("D:\\new\\a.mp3\nB", esc.Values["p"], "ini エスケープの往復（パスの \\n を壊さない）");
 
         var xamlKeys = LocKeyScanner.FromXaml("<T Text=\"{ui:T a.b}\" Title=\"{ui:T c}\"/>").ToList();
         Check.Equal("a.b,c", string.Join(",", xamlKeys), "XAMLのキー抽出");
