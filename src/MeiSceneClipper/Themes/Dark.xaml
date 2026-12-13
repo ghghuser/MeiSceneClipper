@@ -11,6 +11,10 @@
     <SolidColorBrush x:Key="Brush.ButtonHover" Color="#43464D" />
     <SolidColorBrush x:Key="Brush.Accent" Color="#5865F2" />
     <SolidColorBrush x:Key="Brush.Select" Color="#404249" />
+    <SolidColorBrush x:Key="Brush.AccentHover" Color="#6D79F7" />
+    <SolidColorBrush x:Key="Brush.Mark" Color="#FF7A59" />
+    <SolidColorBrush x:Key="Brush.ScrollThumb" Color="#4E5058" />
+    <SolidColorBrush x:Key="Brush.Overlay" Color="#D91E1F22" />
     <!-- 色の意味: 緑=動作中、黄=注意、赤=エラー -->
     <SolidColorBrush x:Key="Brush.Ok" Color="#3BA55D" />
     <SolidColorBrush x:Key="Brush.Warn" Color="#E5B73B" />

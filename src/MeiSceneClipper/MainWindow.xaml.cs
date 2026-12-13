@@ -1,7 +1,6 @@
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using MeiSceneClipper.Audio;
@@ -10,8 +9,8 @@ using MeiSceneClipper.UI;
 
 namespace MeiSceneClipper;
 
-// 画面の本体。機能別に MainWindow.File.cs（開く・記録・再開）、MainWindow.Play.cs（再生・キー）、
-// MainWindow.Marks.cs（マーク一覧）へ分けている。
+// 画面の本体。機能別に MainWindow.File.cs（開く・ドロップ・記録・再開）、MainWindow.Play.cs（再生・時間軸・キー）、
+// MainWindow.Marks.cs（マーク一覧）、MainWindow.MarkMenu.cs（右クリックメニュー・名前変更・元に戻す）へ分けている。
 public partial class MainWindow : Window
 {
     private readonly IAudioPlayer _player;
@@ -37,9 +36,11 @@ public partial class MainWindow : Window
         _player.Ended += OnPlayerEnded;
 
         BuildMoveButtons();
-        SeekBar.PreviewMouseLeftButtonDown += (_, _) => _seekDragging = true;
-        SeekBar.AddHandler(PreviewMouseLeftButtonUpEvent, new MouseButtonEventHandler(SeekBar_MouseUp), true);
-        SeekBar.ValueChanged += (_, _) => { if (_seekDragging) ShowTime(); };
+        BuildMarkMenu();
+        Overview.WindowSource = Timeline.Viewport;
+        Timeline.SeekRequested += SeekTo;
+        Overview.SeekRequested += SeekTo;
+        Timeline.ViewChanged += OnTimelineViewChanged;
         PreviewKeyDown += OnPreviewKeyDown;
 
         _uiTimer.Tick += (_, _) => RefreshPlayback();
@@ -55,7 +56,7 @@ public partial class MainWindow : Window
         };
     }
 
-    /// <summary>移動ボタン（5秒〜1分）と、マークの位置の微調整ボタンを作る。文言は {0} を埋めるため、コードで作る。</summary>
+    /// <summary>移動ボタン（5秒〜1分）を作る。文言は {0} を埋めるため、コードで作る。</summary>
     private void BuildMoveButtons()
     {
         var back = new (string Key, int Value, long Ms)[]
@@ -69,28 +70,16 @@ public partial class MainWindow : Window
             ("main.seek.fwd.sec", 30, 30_000), ("main.seek.fwd.min", 1, 60_000),
         };
         var play = PlayButton;
-        SeekPanel.Children.Clear();
+        SeekPanel.Children.Clear(); // 再生ボタンを一度外してから、並べ直す
         foreach (var b in back) SeekPanel.Children.Add(MoveButton(Loc.Format(b.Key, b.Value), b.Ms));
         SeekPanel.Children.Add(play);
         foreach (var b in fwd) SeekPanel.Children.Add(MoveButton(Loc.Format(b.Key, b.Value), b.Ms));
-
-        NudgePanel.Children.Add(NudgeButton(Loc.Format("main.nudge.minus", "1"), -1_000));
-        NudgePanel.Children.Add(NudgeButton(Loc.Format("main.nudge.minus", "0.1"), -100));
-        NudgePanel.Children.Add(NudgeButton(Loc.Format("main.nudge.plus", "0.1"), 100));
-        NudgePanel.Children.Add(NudgeButton(Loc.Format("main.nudge.plus", "1"), 1_000));
     }
 
     private Button MoveButton(string text, long ms)
     {
         var button = new Button { Content = text, MinWidth = 52 };
         button.Click += (_, _) => SeekBy(ms);
-        return button;
-    }
-
-    private Button NudgeButton(string text, long ms)
-    {
-        var button = new Button { Content = text, Padding = new Thickness(6, 5, 6, 5) };
-        button.Click += (_, _) => NudgeSelectedMark(ms);
         return button;
     }
 

@@ -7,9 +7,10 @@ using MeiSceneClipper.UI;
 
 namespace MeiSceneClipper;
 
+// 再生・移動・時間軸（拡大縮小）・キー操作。
 public partial class MainWindow
 {
-    private bool _seekDragging;
+    private long _followPreviousMs;
 
     private void PlayButton_Click(object sender, RoutedEventArgs e) => TogglePlay();
 
@@ -31,22 +32,16 @@ public partial class MainWindow
     private void SeekBy(long deltaMs)
     {
         if (!_player.IsOpen) return;
-        _player.Seek(TimeFormat.Move(_player.PositionMs, deltaMs, _player.LengthMs));
-        RefreshPlayback();
+        SeekTo(TimeFormat.Move(_player.PositionMs, deltaMs, _player.LengthMs));
     }
 
+    /// <summary>指定の位置へ移動する。移動先が時間軸の表示範囲外なら、見える位置までスクロールする。</summary>
     private void SeekTo(long ms)
     {
         if (!_player.IsOpen) return;
         _player.Seek(ms);
+        Timeline.EnsureVisible(_player.PositionMs);
         RefreshPlayback();
-    }
-
-    private void SeekBar_MouseUp(object sender, MouseButtonEventArgs e)
-    {
-        if (!_seekDragging) return;
-        _seekDragging = false;
-        SeekTo((long)SeekBar.Value);
     }
 
     private void OnPlayerEnded(string? error)
@@ -56,25 +51,46 @@ public partial class MainWindow
         SaveSession();
     }
 
-    /// <summary>100msごとに、時刻・シークバー・再生ボタンの表示を更新する。</summary>
+    /// <summary>100msごとに、時刻・時間軸・再生ボタンの表示を更新する。</summary>
     private void RefreshPlayback()
     {
         if (!_player.IsOpen) return;
-        if (!_seekDragging)
-        {
-            SeekBar.Maximum = Math.Max(1, _player.LengthMs);
-            SeekBar.Value = _player.PositionMs;
-        }
-        ShowTime();
+        var position = _player.PositionMs;
+        if (_player.IsPlaying) Timeline.Follow(_followPreviousMs, position);
+        _followPreviousMs = position;
+        Timeline.PositionMs = position;
+        Overview.PositionMs = position;
+
+        TimeText.Text = Loc.Format("main.time", TimeFormat.Format(position), TimeFormat.Format(_player.LengthMs));
+        // 緑=動作中
+        TimeText.Foreground = (Brush)FindResource(_player.IsPlaying ? "Brush.Ok" : "Brush.Text");
         PlayButton.Content = _player.IsPlaying ? Loc.Get("main.pause") : Loc.Get("main.play");
     }
 
-    private void ShowTime()
+    // 拡大縮小: ボタンは再生位置（見えていなければ表示の中央）を中心にする。ホイールはカーソル位置が中心
+    private void ZoomIn_Click(object sender, RoutedEventArgs e) => Timeline.Zoom(1.6, ZoomAnchor());
+    private void ZoomOut_Click(object sender, RoutedEventArgs e) => Timeline.Zoom(1 / 1.6, ZoomAnchor());
+    private void ZoomFull_Click(object sender, RoutedEventArgs e) => Timeline.ZoomFull();
+
+    private long ZoomAnchor()
     {
-        var pos = _seekDragging ? (long)SeekBar.Value : _player.PositionMs;
-        TimeText.Text = Loc.Format("main.time", TimeFormat.Format(pos), TimeFormat.Format(_player.LengthMs));
-        // 緑=動作中
-        TimeText.Foreground = (Brush)FindResource(_player.IsPlaying ? "Brush.Ok" : "Brush.Text");
+        var view = Timeline.Viewport;
+        var position = _player.IsOpen ? _player.PositionMs : 0;
+        return position >= view.StartMs && position <= view.EndMs ? position : view.StartMs + view.SpanMs / 2;
+    }
+
+    private void OnTimelineViewChanged()
+    {
+        Overview.InvalidateVisual();
+        UpdateZoomText();
+    }
+
+    private void UpdateZoomText()
+    {
+        var view = Timeline.Viewport;
+        ZoomText.Text = view.LengthMs <= 0 ? ""
+            : view.IsZoomed ? Loc.Format("main.zoom.span", TimeFormat.Format(view.SpanMs))
+            : Loc.Get("main.zoom.all");
     }
 
     /// <summary>キー操作。名前の入力欄にフォーカスがあるときは、通常の入力として扱う。</summary>
@@ -92,6 +108,10 @@ public partial class MainWindow
             case Key.M when plain: AddMarkHere(); break;
             case Key.Up when plain: JumpToPreviousMark(); break;
             case Key.Down when plain: JumpToNextMark(); break;
+            case Key.F2 when plain: StartRename(); break;
+            case Key.Delete when plain: DeleteSelectedMark(); break;
+            case Key.Z when mods == ModifierKeys.Control: UndoMarkEdit(); break;
+            case Key.O when mods == ModifierKeys.Control: ShowOpenDialog(); break;
             case Key.Left or Key.Right when !mods.HasFlag(ModifierKeys.Alt):
                 // 5秒 / Ctrl 10秒 / Shift 30秒 / Ctrl+Shift 1分
                 var seconds = (ctrl, shift) switch { (false, false) => 5, (true, false) => 10, (false, true) => 30, _ => 60 };

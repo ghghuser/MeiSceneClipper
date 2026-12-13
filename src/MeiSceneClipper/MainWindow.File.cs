@@ -8,7 +8,9 @@ namespace MeiSceneClipper;
 // ファイルを開く、作業の記録（保存・復元）、起動時の再開。
 public partial class MainWindow
 {
-    private void OpenButton_Click(object sender, RoutedEventArgs e)
+    private void OpenButton_Click(object sender, RoutedEventArgs e) => ShowOpenDialog();
+
+    private void ShowOpenDialog()
     {
         var dialog = new OpenFileDialog
         {
@@ -31,8 +33,46 @@ public partial class MainWindow
         OpenFile(_settings.LastFile);
     }
 
+    // ファイルのドラッグ＆ドロップ。ショートカット（.lnk）は、指す先の元ファイルを開く
+    private void Window_DragEnter(object sender, DragEventArgs e)
+    {
+        var accept = e.Data.GetDataPresent(DataFormats.FileDrop);
+        e.Effects = accept ? DragDropEffects.Copy : DragDropEffects.None;
+        DropOverlay.Visibility = accept ? Visibility.Visible : Visibility.Collapsed;
+        e.Handled = true;
+    }
+
+    private void Window_DragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void Window_DragLeave(object sender, DragEventArgs e) => DropOverlay.Visibility = Visibility.Collapsed;
+
+    private void Window_Drop(object sender, DragEventArgs e)
+    {
+        DropOverlay.Visibility = Visibility.Collapsed;
+        e.Handled = true;
+        if (e.Data.GetData(DataFormats.FileDrop) is not string[] { Length: > 0 } files) return;
+        var path = files[0];
+        // ドロップ元（エクスプローラー）を待たせないよう、開く処理はドロップの処理が終わってから行う
+        Dispatcher.InvokeAsync(() => OpenFile(path));
+    }
+
     private void OpenFile(string path)
     {
+        if (ShortcutResolver.IsShortcut(path))
+        {
+            var target = ShortcutResolver.Resolve(path);
+            if (target is null || !File.Exists(target))
+            {
+                ShowMessage(Loc.Format("main.err.shortcut", path));
+                return;
+            }
+            path = target;
+        }
+
         SaveSession(); // 開いていた作業を先に記録する
 
         FileRef identity;
@@ -63,7 +103,12 @@ public partial class MainWindow
         if (result.Status == LoadStatus.Failed) ShowMessage(Loc.Format("main.err.session", result.Detail ?? ""));
 
         _player.Seek(Math.Min(_session.Position.TimeMs, _player.LengthMs));
-        SeekBar.IsEnabled = true;
+        Timeline.SetLength(_player.LengthMs);
+        Overview.SetLength(_player.LengthMs);
+        Timeline.EnsureVisible(_player.PositionMs);
+        _followPreviousMs = _player.PositionMs;
+        _history.Clear();
+        UpdateZoomText();
         FileNameText.Text = Path.GetFileName(identity.Path);
         RebuildMarkList(null);
         RefreshPlayback();

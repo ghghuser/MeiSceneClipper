@@ -1,17 +1,48 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using MeiSceneClipper.Core;
 
 namespace MeiSceneClipper.UI;
 
-/// <summary>マーク一覧の1行。名前が空なら位置の時刻だけを表示する。</summary>
-public sealed class MarkRow
+/// <summary>マーク一覧の1行。名前の変更は、その場の入力欄（IsEditing）で行う。</summary>
+public sealed class MarkRow : INotifyPropertyChanged
 {
+    private bool _isEditing;
+    private string _editText = "";
+
     public MarkRow(Mark mark)
     {
         Mark = mark;
-        var time = TimeFormat.Format(mark.TimeMs, tenths: true);
-        Text = mark.Name.Length == 0 ? time : $"{time}  {mark.Name}";
+        TimeText = TimeFormat.Format(mark.TimeMs, tenths: true);
     }
 
+    public event PropertyChangedEventHandler? PropertyChanged;
+
     public Mark Mark { get; }
-    public string Text { get; }
+    public string TimeText { get; }
+    public string Name => Mark.Name;
+
+    public bool IsEditing
+    {
+        get => _isEditing;
+        set
+        {
+            if (_isEditing == value) return;
+            _isEditing = value;
+            Raise();
+        }
+    }
+
+    public string EditText
+    {
+        get => _editText;
+        set
+        {
+            _editText = value;
+            Raise();
+        }
+    }
+
+    private void Raise([CallerMemberName] string? name = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
