@@ -18,7 +18,7 @@ public sealed class IniFile
             var eq = line.IndexOf('=');
             if (eq <= 0) continue;
             var key = line[..eq].Trim();
-            var value = line[(eq + 1)..].Replace("\\n", "\n");
+            var value = line[(eq + 1)..].TrimStart().Replace("\\n", "\n");
             if (!ini.Values.TryAdd(key, value)) ini.DuplicateKeys.Add(key);
         }
         return ini;
