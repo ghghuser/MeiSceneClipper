@@ -1,0 +1,109 @@
+name: CI
+
+# 文書だけの変更ではビルドしない。タグはパス条件の対象外のため、タグではビルドする
+on:
+  push:
+    branches: ['**']
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - '**.txt'
+    tags: ['*']
+  workflow_dispatch:
+
+# 同じブランチの古い実行は、新しい実行の開始時に中断する
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  VERSION_PREFIX: 1   # バージョンの先頭番号（仮）。決まり次第PROJECT.mdと合わせて更新
+  APP_NAME: MeiSceneClipper
+
+jobs:
+  test:
+    name: test (Core 自己テスト)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Run self test
+        run: dotnet run --project tests/MeiSceneClipper.SelfTest -c Release
+
+  build:
+    name: build (Windows)
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/cache@v4
+        with:
+          path: ~\.nuget\packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Compute version from build number
+        id: ver
+        shell: pwsh
+        run: |
+          $n = [int]$env:GITHUB_RUN_NUMBER
+          $v = "$($env:VERSION_PREFIX).0.$([math]::Floor($n / 100)).$($n % 100)"
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "Version: $v"
+
+      - name: Publish (single file)
+        shell: pwsh
+        run: >
+          dotnet publish src/MeiSceneClipper/MeiSceneClipper.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:Version=${{ steps.ver.outputs.version }}
+          -o publish
+
+      - name: Assemble portable folder
+        shell: pwsh
+        run: |
+          $root = "dist/$($env:APP_NAME)"
+          New-Item -ItemType Directory -Force "$root/Lang", "$root/tools", "$root/data" | Out-Null
+          Copy-Item "publish/$($env:APP_NAME).exe" $root
+          Copy-Item "publish/Lang/*.ini" "$root/Lang"
+          Copy-Item LICENSE "$root/LICENSE.txt"
+          "FFmpegなどの外部実行ファイルの置き場所。" | Set-Content "$root/tools/README.txt" -Encoding utf8
+          "設定・作業の記録・波形キャッシュ・ログ・バックアップの置き場所。" | Set-Content "$root/data/README.txt" -Encoding utf8
+          Get-ChildItem $root -Recurse | Select-Object -ExpandProperty FullName
+
+      # ZIPの二重化を避けるため、フォルダのまま渡す（artifact側でZIPになる）
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}-${{ steps.ver.outputs.version }}
+          path: dist
+          if-no-files-found: error
+
+  cleanup:
+    name: 古い成果物の削除 (直近2つを残す)
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Delete old artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$REPO/actions/artifacts?per_page=100" \
+            --jq '[.artifacts[] | select(.expired==false and (.name|startswith("MeiSceneClipper-")))] | sort_by(.created_at) | reverse | .[2:] | .[].id' \
+            | xargs -r -I{} gh api -X DELETE "repos/$REPO/actions/artifacts/{}"

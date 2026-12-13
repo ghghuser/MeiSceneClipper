@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MeiSceneClipper.Core/MeiSceneClipper.Core.csproj" />
+    <Project Path="src/MeiSceneClipper/MeiSceneClipper.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MeiSceneClipper.SelfTest/MeiSceneClipper.SelfTest.csproj" />
+  </Folder>
+</Solution>

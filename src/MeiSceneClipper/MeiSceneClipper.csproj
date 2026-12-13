@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>MeiSceneClipper</AssemblyName>
+    <RootNamespace>MeiSceneClipper</RootNamespace>
+    <!-- バージョンはActionsがビルド番号から -p:Version= で渡す。手で書き換えない -->
+    <Version>1.0.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <!-- WPFは暗黙usingにSystem.IOが入らない。維持すること -->
+  <ItemGroup>
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MeiSceneClipper.Core\MeiSceneClipper.Core.csproj" />
+  </ItemGroup>
+
+  <!-- 文言ファイルはexeの横のLangフォルダへ置く（テキストエディタで直せる） -->
+  <ItemGroup>
+    <None Include="Lang\*.ini" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

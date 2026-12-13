@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- テーマ別の色。別テーマを足す場合は全テーマに同じキーを置く（自己テストが検査） -->
+    <SolidColorBrush x:Key="Brush.Bg" Color="#1E1F22" />
+    <SolidColorBrush x:Key="Brush.Panel" Color="#2B2D31" />
+    <SolidColorBrush x:Key="Brush.Border" Color="#3F4147" />
+    <SolidColorBrush x:Key="Brush.Text" Color="#E3E5E8" />
+    <SolidColorBrush x:Key="Brush.TextSub" Color="#949BA4" />
+    <!-- 色の意味: 緑=動作中、黄=注意、赤=エラー -->
+    <SolidColorBrush x:Key="Brush.Ok" Color="#3BA55D" />
+    <SolidColorBrush x:Key="Brush.Warn" Color="#E5B73B" />
+    <SolidColorBrush x:Key="Brush.Error" Color="#ED4245" />
+</ResourceDictionary>

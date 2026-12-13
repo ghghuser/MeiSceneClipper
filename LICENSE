@@ -1,0 +1,22 @@
+MeiSceneClipper (音声マーカー＆カットツール) ライセンス / License
+
+Copyright (c) 2026 ghghuser. All rights reserved.
+
+1. 個人の非商用の利用に限り、無償で使用できる。
+   Use is permitted free of charge for personal, non-commercial purposes only.
+
+2. 商用利用を禁止する。
+   Commercial use is prohibited.
+
+3. 本ソフトウェアおよびそのソースコードの再配布（改変の有無を問わない）を禁止する。
+   Redistribution of this software or its source code, modified or not, is prohibited.
+
+4. 本ソフトウェアは現状のまま提供され、明示・黙示を問わず、いかなる保証もない。
+   作者は、本ソフトウェアの使用により生じた損害について責任を負わない。
+   This software is provided "as is", without warranty of any kind. The author
+   is not liable for any damages arising from its use.
+
+5. 第三者の部品（FFmpegはLGPL、NAudioはMITなど）は、それぞれのライセンスに従う。
+   本ライセンスの制限は、それらの部品に及ばない。
+   Third-party components (e.g. FFmpeg under LGPL, NAudio under MIT) remain
+   under their own licenses. The restrictions above do not extend to them.
