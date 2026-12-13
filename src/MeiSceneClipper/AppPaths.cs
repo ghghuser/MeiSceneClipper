@@ -9,7 +9,4 @@ internal static class AppPaths
     public static string DataDir => Path.Combine(ExeDir, "data");
     public static string LogDir => Path.Combine(DataDir, "_logs");
     public static string LangDir => Path.Combine(ExeDir, "Lang");
-
-    /// <summary>data/ にこのファイルを置くとアイコンを差し替えられる。</summary>
-    public static string CustomIcon => Path.Combine(DataDir, "MeiSceneClipper.ico");
 }

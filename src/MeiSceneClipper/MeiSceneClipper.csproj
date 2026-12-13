@@ -11,6 +11,8 @@
     <!-- バージョンはActionsがビルド番号から -p:Version= で渡す。手で書き換えない -->
     <Version>1.0.0.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- アイコンは assets/MeiSceneClipper.ico をexeへ埋め込む。未作成の間は既定のまま -->
+    <ApplicationIcon Condition="Exists('..\..\assets\MeiSceneClipper.ico')">..\..\assets\MeiSceneClipper.ico</ApplicationIcon>
   </PropertyGroup>
 
   <!-- WPFは暗黙usingにSystem.IOが入らない。維持すること -->
