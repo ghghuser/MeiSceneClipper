@@ -33,7 +33,25 @@ internal static class MarkTests
         Check.That(!MarkEditor.Rename(s, a.Id, "名"), "名前変更 同じ名前は変更なし");
         Check.That(MarkEditor.Move(s, a.Id, 100, 600_000) && a.TimeMs == 50_100, "位置の微調整 +0.1秒");
         Check.That(MarkEditor.Move(s, b.Id, 60_000, 600_000) && s.Marks.IndexOf(b) > s.Marks.IndexOf(a), "位置の微調整で順序が入れ替わる");
+        Check.That(MarkEditor.SetTime(s, a.Id, 12_345, 600_000) && a.TimeMs == 12_345, "現在位置に合わせる");
+        Check.That(!MarkEditor.SetTime(s, a.Id, 12_345, 600_000), "現在位置に合わせる 同じ位置は変更なし");
+        MarkEditor.SetTime(s, a.Id, 9_999_999, 600_000);
+        Check.Equal(600_000L, a.TimeMs, "現在位置に合わせる 長さを超えない");
         Check.That(MarkEditor.Remove(s, a.Id) && s.Marks.All(m => m.Id != a.Id), "削除");
+
+        // 元に戻す: 変更前の状態を積み、取り出すと復元できる
+        var history = new MarkHistory();
+        var before = s.Marks.Count;
+        history.Push(s.Marks);
+        MarkEditor.Remove(s, b.Id);
+        var undone = history.Pop();
+        Check.Equal(before, undone?.Count ?? -1, "元に戻す 削除前の件数");
+        Check.That(undone is not null && !ReferenceEquals(undone[0], s.Marks.FirstOrDefault()), "元に戻す 保存した複製は元と別物");
+        Check.That(history.Pop() is null, "元に戻す 空なら null");
+        for (var i = 0; i < 150; i++) history.Push(s.Marks);
+        var depth = 0;
+        while (history.Pop() is not null) depth++;
+        Check.Equal(MarkHistory.MaxDepth, depth, "元に戻す 上限を超えて積まない");
 
         var nav = new List<Mark>
         {

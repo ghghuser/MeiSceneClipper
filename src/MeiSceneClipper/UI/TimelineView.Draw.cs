@@ -1,0 +1,80 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Media;
+using MeiSceneClipper.Core;
+
+namespace MeiSceneClipper.UI;
+
+// 描画の補助（ブラシ・文字・再生位置・時刻の札）と、全体表示バーの描画。
+public sealed partial class TimelineView
+{
+    private Brush Res(string key) => TryFindResource(key) as Brush ?? Brushes.Gray;
+
+    private Brush Tint(string key, double opacity)
+    {
+        var brush = Res(key).CloneCurrentValue();
+        brush.Opacity = opacity;
+        return brush;
+    }
+
+    private FormattedText Label(string text, double size, Brush brush) =>
+        new(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, size, brush,
+            VisualTreeHelper.GetDpi(this).PixelsPerDip);
+
+    private static Geometry CreateHeadShape()
+    {
+        var geometry = new StreamGeometry();
+        using (var ctx = geometry.Open())
+        {
+            ctx.BeginFigure(new Point(-6, 0), true, true);
+            ctx.LineTo(new Point(6, 0), true, false);
+            ctx.LineTo(new Point(0, 9), true, false);
+        }
+        geometry.Freeze();
+        return geometry;
+    }
+
+    private void RenderOverview(DrawingContext dc, double w, double h)
+    {
+        var v = Viewport;
+        var playedX = Math.Clamp(v.MsToX(_positionMs, w), 0, w);
+        dc.DrawRectangle(Tint("Brush.Accent", 0.16), null, new Rect(1, 1, Math.Max(0, playedX - 1), h - 2));
+
+        var markPen = new Pen(Tint("Brush.Mark", 0.9), 1);
+        foreach (var m in _marks)
+        {
+            var x = Math.Round(v.MsToX(m, w)) + 0.5;
+            dc.DrawLine(markPen, new Point(x, 3), new Point(x, h - 3));
+        }
+
+        if (WindowSource is { IsZoomed: true } view)
+        {
+            var x1 = v.MsToX(view.StartMs, w);
+            var x2 = v.MsToX(view.EndMs, w);
+            dc.DrawRoundedRectangle(Tint("Brush.Accent", 0.25), new Pen(Res("Brush.Accent"), 1.5),
+                new Rect(x1, 1.5, Math.Max(4, x2 - x1), h - 3), 3, 3);
+        }
+        DrawPlayhead(dc, v.MsToX(_positionMs, w), h);
+    }
+
+    private void DrawPlayhead(DrawingContext dc, double px, double h)
+    {
+        if (px < -6 || px > ActualWidth + 6) return;
+        var x = Math.Round(px) + 0.5;
+        dc.DrawLine(new Pen(Res("Brush.Text"), 2), new Point(x, 0), new Point(x, h - 1));
+        dc.PushTransform(new TranslateTransform(x, 1));
+        dc.DrawGeometry(Res("Brush.Text"), null, HeadShape);
+        dc.Pop();
+    }
+
+    /// <summary>線の脇に、その位置の時刻を小さく出す。</summary>
+    private void DrawTimeTag(DrawingContext dc, double x, double w, long ms)
+    {
+        var text = Label(TimeFormat.Format(ms, tenths: true), 11, Res("Brush.Text"));
+        var width = text.Width + 12;
+        var left = x + 8 + width > w ? x - 8 - width : x + 8;
+        var box = new Rect(Math.Max(1, left), RulerHeight + 12, width, 18);
+        dc.DrawRoundedRectangle(Tint("Brush.Panel", 0.95), new Pen(Res("Brush.Border"), 1), box, 3, 3);
+        dc.DrawText(text, new Point(box.X + 6, box.Y + 2));
+    }
+}

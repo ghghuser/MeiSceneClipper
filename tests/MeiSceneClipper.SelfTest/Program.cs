@@ -12,6 +12,7 @@ if (root is null)
 CoreTests.Run();
 MarkTests.Run();
 SessionTests.Run();
+TimelineTests.Run();
 LangTests.Run(root);
 ThemeTests.Run(root);
 return Check.Finish();

@@ -34,6 +34,18 @@ public static class MarkEditor
         return true;
     }
 
+    /// <summary>位置を指定した時刻へ動かす（現在位置に合わせる操作用）。0〜長さの範囲に収める。</summary>
+    public static bool SetTime(Session s, int id, long timeMs, long lengthMs)
+    {
+        var m = s.Marks.FirstOrDefault(x => x.Id == id);
+        if (m is null) return false;
+        var t = Math.Clamp(timeMs, 0, Math.Max(0, lengthMs));
+        if (t == m.TimeMs) return false;
+        m.TimeMs = t;
+        Sort(s.Marks);
+        return true;
+    }
+
     private static void Sort(List<Mark> marks) =>
         marks.Sort((a, b) => a.TimeMs != b.TimeMs ? a.TimeMs.CompareTo(b.TimeMs) : a.Id.CompareTo(b.Id));
 
