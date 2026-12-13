@@ -2,9 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:MeiSceneClipper.UI"
-        Title="{ui:T app.name}" Width="1000" Height="640" MinWidth="640" MinHeight="400"
+        Title="{ui:T app.name}" Width="1000" Height="640" MinWidth="720" MinHeight="460"
         Background="{DynamicResource Brush.Bg}">
-    <!-- M0: 空の画面。配置は仕様の画面案（上=波形、中央=再生、右=一覧、下=保存設定）に沿う -->
+    <!-- 配置は仕様の画面案（上=波形とシークバー、中央=再生、右=一覧、下=保存設定）に沿う -->
     <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="140" />
@@ -13,23 +13,67 @@
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="280" />
+            <ColumnDefinition Width="300" />
         </Grid.ColumnDefinitions>
 
+        <!-- 上: 波形（M5）とシークバー -->
         <Border Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource Panel}" Margin="0,0,0,8">
-            <TextBlock Text="{ui:T main.placeholder.wave}" Style="{StaticResource SubText}"
-                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Grid Margin="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="{ui:T main.placeholder.wave}" Style="{StaticResource SubText}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Slider x:Name="SeekBar" Grid.Row="1" Minimum="0" Maximum="1" Value="0"
+                        Focusable="False" IsMoveToPointEnabled="True" IsEnabled="False" />
+            </Grid>
         </Border>
 
+        <!-- 中央: 再生操作 -->
         <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Panel}" Margin="0,0,8,8">
-            <TextBlock Text="{ui:T main.noFile}" Style="{StaticResource SubText}"
-                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <StackPanel Margin="16" VerticalAlignment="Center">
+                <Button x:Name="OpenButton" Content="{ui:T main.open}" HorizontalAlignment="Left" Click="OpenButton_Click" />
+                <TextBlock x:Name="FileNameText" Text="{ui:T main.noFile}" Style="{StaticResource SubText}"
+                           TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
+                <TextBlock x:Name="TimeText" Text="0:00:00 / 0:00:00" FontSize="30" Margin="0,4,0,12" />
+                <WrapPanel x:Name="SeekPanel">
+                    <Button x:Name="PlayButton" Content="{ui:T main.play}" MinWidth="88" Click="PlayButton_Click" />
+                </WrapPanel>
+                <Button x:Name="AddMarkButton" Content="{ui:T main.mark.add}" HorizontalAlignment="Left"
+                        Click="AddMarkButton_Click" />
+                <TextBlock x:Name="MessageText" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,4,0,0" />
+            </StackPanel>
         </Border>
 
+        <!-- 右: マーク一覧（区間一覧はM2でタブとして追加） -->
         <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Panel}" Margin="0,0,0,8">
-            <TextBlock Text="{ui:T main.placeholder.marks}" Style="{StaticResource SubText}"
-                       TextWrapping="Wrap" Margin="12"
-                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Grid Margin="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="{ui:T main.mark.header}" Style="{StaticResource SubText}" Margin="0,0,0,6" />
+                <ListBox x:Name="MarkList" Grid.Row="1" DisplayMemberPath="Text"
+                         PreviewMouseLeftButtonDown="MarkList_PreviewMouseLeftButtonDown"
+                         SelectionChanged="MarkList_SelectionChanged" />
+                <Grid Grid.Row="2" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{ui:T main.mark.name}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBox x:Name="NameBox" Grid.Column="1" IsEnabled="False"
+                             KeyDown="NameBox_KeyDown" LostFocus="NameBox_LostFocus" />
+                </Grid>
+                <WrapPanel Grid.Row="3" Margin="0,8,0,0">
+                    <WrapPanel x:Name="NudgePanel" />
+                    <Button x:Name="DeleteButton" Content="{ui:T main.mark.delete}" IsEnabled="False"
+                            Click="DeleteButton_Click" />
+                </WrapPanel>
+            </Grid>
         </Border>
 
         <StackPanel Grid.Row="2" Grid.ColumnSpan="2">
