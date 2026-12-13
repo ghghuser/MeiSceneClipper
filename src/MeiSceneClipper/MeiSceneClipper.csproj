@@ -22,6 +22,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MeiSceneClipper.Core\MeiSceneClipper.Core.csproj" />
+    <!-- 再生: NAudio 3（Media Foundation）。ライセンスはMIT（assets/ThirdPartyNotices.txt） -->
+    <PackageReference Include="NAudio" Version="3.3.0" />
   </ItemGroup>
 
   <!-- 文言ファイルはexeの横のLangフォルダへ置く（テキストエディタで直せる） -->

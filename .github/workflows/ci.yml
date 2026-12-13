@@ -81,6 +81,7 @@ jobs:
           Copy-Item "publish/$($env:APP_NAME).exe" $root
           Copy-Item "publish/Lang/*.ini" "$root/Lang"
           Copy-Item LICENSE "$root/LICENSE.txt"
+          Copy-Item assets/ThirdPartyNotices.txt "$root/tools/ThirdPartyNotices.txt"
           "FFmpegなどの外部実行ファイルの置き場所。" | Set-Content "$root/tools/README.txt" -Encoding utf8
           "設定・作業の記録・波形キャッシュ・ログ・バックアップの置き場所。" | Set-Content "$root/data/README.txt" -Encoding utf8
           Get-ChildItem $root -Recurse | Select-Object -ExpandProperty FullName
