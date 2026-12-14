@@ -13,6 +13,7 @@ CoreTests.Run();
 MarkTests.Run();
 SessionTests.Run();
 TimelineTests.Run();
+RangeTests.Run();
 LangTests.Run(root);
 ThemeTests.Run(root);
 return Check.Finish();

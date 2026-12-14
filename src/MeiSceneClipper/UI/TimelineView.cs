@@ -20,6 +20,9 @@ public sealed partial class TimelineView : FrameworkElement
     private long _positionMs;
     private IReadOnlyList<long> _marks = Array.Empty<long>();
     private long? _selectedMarkMs;
+    private IReadOnlyList<(long Start, long End)> _ranges = Array.Empty<(long, long)>();
+    private int? _selectedRange;
+    private long? _pendingStartMs;
     private double _hoverX = -1;
     private long? _previewMs;
 
@@ -65,6 +68,36 @@ public sealed partial class TimelineView : FrameworkElement
     {
         get => _marks;
         set { _marks = value; InvalidateVisual(); }
+    }
+
+    /// <summary>切り出し用の区間マーク（開始・終了の時刻）。</summary>
+    public IReadOnlyList<(long Start, long End)> Ranges
+    {
+        get => _ranges;
+        set { _ranges = value; InvalidateVisual(); }
+    }
+
+    public int? SelectedRangeIndex
+    {
+        get => _selectedRange;
+        set
+        {
+            if (_selectedRange == value) return;
+            _selectedRange = value;
+            InvalidateVisual();
+        }
+    }
+
+    /// <summary>「[」で置いた、まだ終了点が無い開始点。</summary>
+    public long? PendingStartMs
+    {
+        get => _pendingStartMs;
+        set
+        {
+            if (_pendingStartMs == value) return;
+            _pendingStartMs = value;
+            InvalidateVisual();
+        }
     }
 
     public long? SelectedMarkMs
@@ -147,6 +180,8 @@ public sealed partial class TimelineView : FrameworkElement
             dc.DrawText(Label(TimeFormat.Format(t), 11, Res("Brush.TextSub")), new Point(x + 4, 3));
         }
         dc.DrawLine(new Pen(Res("Brush.Border"), 1), new Point(1, RulerHeight), new Point(w - 1, RulerHeight));
+
+        DrawRanges(dc, w, h, RulerHeight, overview: false);
 
         // マーク
         var markBrush = Res("Brush.Mark");

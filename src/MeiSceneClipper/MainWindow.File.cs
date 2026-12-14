@@ -114,6 +114,8 @@ public partial class MainWindow
         UpdateZoomText();
         FileNameText.Text = Path.GetFileName(identity.Path);
         RebuildMarkList(null);
+        _pendingStartMs = null;
+        RebuildRangeList(null);
         RefreshPlayback();
 
         _settings.LastFile = identity.Path;

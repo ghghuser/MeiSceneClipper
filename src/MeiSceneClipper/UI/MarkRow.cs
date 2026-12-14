@@ -5,7 +5,7 @@ using MeiSceneClipper.Core;
 namespace MeiSceneClipper.UI;
 
 /// <summary>マーク一覧の1行。名前の変更は、その場の入力欄（IsEditing）で行う。</summary>
-public sealed class MarkRow : INotifyPropertyChanged
+public sealed class MarkRow : INotifyPropertyChanged, INameEditRow
 {
     private bool _isEditing;
     private string _editText = "";

@@ -77,62 +77,134 @@
                 </StackPanel>
             </Border>
 
-            <!-- 右: マーク一覧（区間一覧はM2でタブとして追加）。名前変更・位置調整・削除は右クリック -->
+            <!-- 右: マークと区間マーク（タブ）。名前変更・位置調整・削除は右クリック -->
             <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource Panel}" Margin="0,0,0,8">
-                <Grid Margin="8">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="{ui:T main.mark.header}" Style="{StaticResource SubText}" Margin="2,0,0,6" />
-                    <ListBox x:Name="MarkList" Grid.Row="1" HorizontalContentAlignment="Stretch"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             PreviewMouseLeftButtonDown="MarkList_PreviewMouseLeftButtonDown"
-                             PreviewMouseRightButtonDown="MarkList_PreviewMouseRightButtonDown"
-                             SelectionChanged="MarkList_SelectionChanged">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding TimeText}" FontFamily="Consolas"
-                                               Style="{StaticResource SubText}" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis"
-                                               VerticalAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                <TabControl x:Name="SideTabs" Margin="8,4,8,8">
+                    <TabItem x:Name="MarkTab" Header="{ui:T main.mark.header}">
+                        <Grid Margin="0,8,0,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="{ui:T main.mark.header}" Style="{StaticResource SubText}" Margin="2,0,0,6" />
+                            <ListBox x:Name="MarkList" Grid.Row="1" HorizontalContentAlignment="Stretch"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     PreviewMouseLeftButtonDown="MarkList_PreviewMouseLeftButtonDown"
+                                     PreviewMouseRightButtonDown="MarkList_PreviewMouseRightButtonDown"
+                                     SelectionChanged="MarkList_SelectionChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding TimeText}" FontFamily="Consolas"
+                                                       Style="{StaticResource SubText}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBox Grid.Column="1" Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}"
+                                                     KeyDown="EditBox_KeyDown" LostFocus="EditBox_LostFocus"
+                                                     IsVisibleChanged="EditBox_IsVisibleChanged">
+                                                <TextBox.Style>
+                                                    <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                                                         <Setter Property="Visibility" Value="Collapsed" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                    <TextBox Grid.Column="1" Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}"
-                                             KeyDown="EditBox_KeyDown" LostFocus="EditBox_LostFocus"
-                                             IsVisibleChanged="EditBox_IsVisibleChanged">
-                                        <TextBox.Style>
-                                            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsEditing}" Value="True">
-                                                        <Setter Property="Visibility" Value="Visible" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBox.Style>
-                                    </TextBox>
-                                </Grid>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                    <TextBlock Grid.Row="2" Text="{ui:T main.mark.hint}" Style="{StaticResource SubText}"
-                               TextWrapping="Wrap" FontSize="11" Margin="2,8,0,0" />
-                </Grid>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBox.Style>
+                                            </TextBox>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Grid.Row="2" Text="{ui:T main.mark.hint}" Style="{StaticResource SubText}"
+                                       TextWrapping="Wrap" FontSize="11" Margin="2,8,0,0" />
+                        </Grid>
+                    </TabItem>
+                    <TabItem x:Name="RangeTab" Header="{ui:T main.range.header}">
+                        <Grid Margin="0,8,0,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <ListBox x:Name="RangeList" HorizontalContentAlignment="Stretch"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     PreviewMouseLeftButtonDown="RangeList_PreviewMouseLeftButtonDown"
+                                     PreviewMouseRightButtonDown="RangeList_PreviewMouseRightButtonDown"
+                                     SelectionChanged="RangeList_SelectionChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding TimeText}" FontFamily="Consolas"
+                                                       Style="{StaticResource SubText}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding LengthText}" FontFamily="Consolas"
+                                                       Foreground="{DynamicResource Brush.Range}" Margin="0,0,10,0"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBox Grid.Column="2" Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}"
+                                                     KeyDown="EditBox_KeyDown" LostFocus="EditBox_LostFocus"
+                                                     IsVisibleChanged="EditBox_IsVisibleChanged">
+                                                <TextBox.Style>
+                                                    <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBox.Style>
+                                            </TextBox>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <StackPanel Grid.Row="1" Margin="0,8,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="RangeStartButton" Content="{ui:T main.range.start}" Style="{StaticResource SmallButton}"
+                                            Margin="0,0,6,0" Click="RangeStartButton_Click" />
+                                    <Button x:Name="RangeEndButton" Content="{ui:T main.range.end}" Style="{StaticResource SmallButton}"
+                                            Margin="0,0,6,0" Click="RangeEndButton_Click" />
+                                    <Button x:Name="RangeSaveButton" Content="{ui:T main.range.save}" Style="{StaticResource PrimaryButton}"
+                                            Padding="12,5" FontSize="13" Margin="0" Click="RangeSaveButton_Click" />
+                                </StackPanel>
+                                <TextBlock Text="{ui:T main.range.hint}" Style="{StaticResource SubText}"
+                                           TextWrapping="Wrap" FontSize="11" Margin="2,8,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
             </Border>
         </Grid>
 

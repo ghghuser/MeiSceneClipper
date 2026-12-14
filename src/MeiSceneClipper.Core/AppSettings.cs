@@ -32,6 +32,9 @@ public sealed class AppSettings
     /// <summary>ホイール1目盛りで移動する秒数（位置を移動する場合）。</summary>
     public int WheelSeekSeconds { get; set; } = 5;
 
+    /// <summary>前回、区間を保存したフォルダ。</summary>
+    public string LastSaveDir { get; set; } = "";
+
     public bool ShowTrayIcon { get; set; } = true;
 
     /// <summary>最小化したとき、タスクバーではなくトレイへ格納する（トレイ表示が有効なときだけ働く）。</summary>
@@ -44,6 +47,7 @@ public sealed class AppSettings
         if (v.TryGetValue("resumeOnStartup", out var r) && bool.TryParse(r, out var resume)) s.ResumeOnStartup = resume;
         if (v.TryGetValue("lastFile", out var f)) s.LastFile = f;
         if (v.TryGetValue("wheel", out var w) && Enum.TryParse<WheelMode>(w, true, out var mode)) s.Wheel = mode;
+        if (v.TryGetValue("lastSaveDir", out var sd)) s.LastSaveDir = sd;
         if (v.TryGetValue("follow", out var fo) && Enum.TryParse<FollowMode>(fo, true, out var fm)) s.Follow = fm;
         if (v.TryGetValue("wheelSeekSeconds", out var sec) && int.TryParse(sec, out var n))
             s.WheelSeekSeconds = Math.Clamp(n, MinWheelSeconds, MaxWheelSeconds);
@@ -59,6 +63,7 @@ public sealed class AppSettings
         if (ResumeOnStartup != d.ResumeOnStartup) sb.Append("resumeOnStartup=").Append(ResumeOnStartup ? "true" : "false").Append('\n');
         if (LastFile.Length > 0) sb.Append("lastFile=").Append(IniFile.Escape(LastFile)).Append('\n');
         if (Wheel != d.Wheel) sb.Append("wheel=").Append(Wheel).Append('\n');
+        if (LastSaveDir.Length > 0) sb.Append("lastSaveDir=").Append(IniFile.Escape(LastSaveDir)).Append('\n');
         if (Follow != d.Follow) sb.Append("follow=").Append(Follow).Append('\n');
         if (WheelSeekSeconds != d.WheelSeekSeconds) sb.Append("wheelSeekSeconds=").Append(WheelSeekSeconds).Append('\n');
         if (ShowTrayIcon != d.ShowTrayIcon) sb.Append("showTrayIcon=").Append(ShowTrayIcon ? "true" : "false").Append('\n');

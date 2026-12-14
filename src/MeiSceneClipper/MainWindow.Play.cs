@@ -121,8 +121,11 @@ public partial class MainWindow
             case Key.M when plain: AddMarkHere(); break;
             case Key.Up when plain: JumpToPreviousMark(); break;
             case Key.Down when plain: JumpToNextMark(); break;
-            case Key.F2 when plain: StartRename(); break;
-            case Key.Delete when plain: DeleteSelectedMark(); break;
+            case Key.F2 when plain: if (RangesActive) StartRenameRange(); else StartRename(); break;
+            case Key.Delete when plain: if (RangesActive) DeleteSelectedRange(); else DeleteSelectedMark(); break;
+            case Key.OemOpenBrackets when plain: RangeStartHere(); break;
+            case Key.OemCloseBrackets when plain: RangeEndHere(); break;
+            case Key.S when mods == ModifierKeys.Control: SaveSelectedRange(); break;
             case Key.Z when mods == ModifierKeys.Control: Undo(); break;
             // 拡大縮小はブラウザと同じ: Ctrl + / Ctrl - / Ctrl 0
             case Key.OemPlus or Key.Add when ctrl && !mods.HasFlag(ModifierKeys.Alt): Timeline.Zoom(1.6, ZoomAnchor()); break;

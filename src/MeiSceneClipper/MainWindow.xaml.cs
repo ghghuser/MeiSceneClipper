@@ -35,6 +35,7 @@ public partial class MainWindow : Window
 
         BuildMoveButtons();
         BuildMarkMenu();
+        BuildRangeMenu();
         Overview.WindowSource = Timeline.Viewport;
         Timeline.SeekRequested += SeekTo;
         Overview.SeekRequested += SeekTo;

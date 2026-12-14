@@ -73,6 +73,47 @@ jobs:
           -p:Version=${{ steps.ver.outputs.version }}
           -o publish
 
+      # FFmpeg（LGPL版）はリポジトリに置かず、ビルド時に取得する。再試行・予備URL・実際に動かす検査つき。キャッシュで取得を省く
+      - uses: actions/cache@v4
+        id: ffcache
+        with:
+          path: ffmpeg-cache
+          key: ffmpeg-lgpl-v1
+
+      - name: Get FFmpeg
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $urls = @(
+            'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-lgpl.zip',
+            'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-win64-lgpl-7.1.zip'
+          )
+          New-Item -ItemType Directory -Force ffmpeg-cache | Out-Null
+          $ok = $false
+          foreach ($u in $urls) {
+            for ($i = 1; $i -le 3 -and -not $ok; $i++) {
+              try {
+                Invoke-WebRequest -Uri $u -OutFile ffmpeg.zip -TimeoutSec 600
+                Expand-Archive -Force ffmpeg.zip ffmpeg-x
+                $dir = Get-ChildItem ffmpeg-x -Directory | Select-Object -First 1
+                Copy-Item "$($dir.FullName)/bin/ffmpeg.exe" ffmpeg-cache/ffmpeg.exe
+                if (Test-Path "$($dir.FullName)/LICENSE.txt") { Copy-Item "$($dir.FullName)/LICENSE.txt" ffmpeg-cache/FFmpeg-LICENSE.txt }
+                $ok = $true
+              } catch { Write-Host "取得失敗 ($u, $i回目): $_"; Start-Sleep -Seconds (5 * $i) }
+            }
+            if ($ok) { break }
+          }
+          if (-not $ok) { throw 'FFmpegを取得できなかった' }
+
+      - name: Check FFmpeg (version and lossless cut)
+        shell: pwsh
+        run: |
+          ./ffmpeg-cache/ffmpeg.exe -hide_banner -version | Select-Object -First 2
+          ./ffmpeg-cache/ffmpeg.exe -hide_banner -y -f lavfi -i "sine=frequency=440:duration=3" -c:a pcm_s16le src.wav
+          ./ffmpeg-cache/ffmpeg.exe -hide_banner -y -ss 1.000 -i src.wav -t 1.000 -map 0:a:0 -c:a copy cut.wav
+          if (-not (Test-Path cut.wav) -or (Get-Item cut.wav).Length -lt 1000) { throw 'FFmpegでカットを出力できない' }
+          "FFmpeg OK: cut.wav $((Get-Item cut.wav).Length) bytes"
+
       - name: Assemble portable folder
         shell: pwsh
         run: |
@@ -82,7 +123,9 @@ jobs:
           Copy-Item "publish/Lang/*.ini" "$root/Lang"
           Copy-Item LICENSE "$root/LICENSE.txt"
           Copy-Item assets/ThirdPartyNotices.txt "$root/tools/ThirdPartyNotices.txt"
-          "FFmpegなどの外部実行ファイルの置き場所。" | Set-Content "$root/tools/README.txt" -Encoding utf8
+          Copy-Item ffmpeg-cache/ffmpeg.exe "$root/tools/ffmpeg.exe"
+          if (Test-Path ffmpeg-cache/FFmpeg-LICENSE.txt) { Copy-Item ffmpeg-cache/FFmpeg-LICENSE.txt "$root/tools/FFmpeg-LICENSE.txt" }
+          "FFmpegなどの外部実行ファイルの置き場所。ffmpeg.exe は LGPL 版（BtbN/FFmpeg-Builds）。" | Set-Content "$root/tools/README.txt" -Encoding utf8
           "設定・作業の記録・波形キャッシュ・ログ・バックアップの置き場所。" | Set-Content "$root/data/README.txt" -Encoding utf8
           Get-ChildItem $root -Recurse | Select-Object -ExpandProperty FullName
 

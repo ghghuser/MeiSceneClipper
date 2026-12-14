@@ -87,6 +87,13 @@ public partial class MainWindow
                 return;
             }
             if (_session is null || entry.SessionKey != _sessionKey) continue; // 別のファイルの編集は、ここでは戻せない
+            if (entry.RangesBefore is not null)
+            {
+                _session.Ranges.Clear();
+                _session.Ranges.AddRange(entry.RangesBefore);
+                OnRangesChanged(null);
+                return;
+            }
             _session.Marks.Clear();
             _session.Marks.AddRange(entry.MarksBefore!);
             OnMarksChanged(null);
@@ -114,7 +121,7 @@ public partial class MainWindow
 
     private void EditBox_KeyDown(object sender, KeyEventArgs e)
     {
-        if (sender is not TextBox { DataContext: MarkRow row }) return;
+        if (sender is not TextBox { DataContext: INameEditRow row }) return;
         if (e.Key == Key.Enter)
         {
             CommitRename(row);
@@ -131,15 +138,21 @@ public partial class MainWindow
 
     private void EditBox_LostFocus(object sender, RoutedEventArgs e)
     {
-        if (sender is TextBox { DataContext: MarkRow row }) CommitRename(row);
+        if (sender is TextBox { DataContext: INameEditRow row }) CommitRename(row);
     }
 
-    private void CommitRename(MarkRow row)
+    private void CommitRename(INameEditRow row)
     {
         if (!row.IsEditing || _session is null) return;
         row.IsEditing = false;
+        if (row is RangeRow rangeRow)
+        {
+            CommitRangeRename(rangeRow);
+            return;
+        }
+        var markRow = (MarkRow)row;
         _history.PushMarks(_sessionKey, _session.Marks);
-        if (!MarkEditor.Rename(_session, row.Mark.Id, row.EditText.Trim()))
+        if (!MarkEditor.Rename(_session, markRow.Mark.Id, row.EditText.Trim()))
         {
             _history.DropLast();
             return;

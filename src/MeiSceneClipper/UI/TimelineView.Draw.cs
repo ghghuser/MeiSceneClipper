@@ -40,6 +40,8 @@ public sealed partial class TimelineView
         var playedX = Math.Clamp(v.MsToX(_positionMs, w), 0, w);
         dc.DrawRectangle(Tint("Brush.Accent", 0.16), null, new Rect(1, 1, Math.Max(0, playedX - 1), h - 2));
 
+        DrawRanges(dc, w, h, 0, overview: true);
+
         var markPen = new Pen(Tint("Brush.Mark", 0.9), 1);
         foreach (var m in _marks)
         {
@@ -76,5 +78,28 @@ public sealed partial class TimelineView
         var box = new Rect(Math.Max(1, left), RulerHeight + 12, width, 18);
         dc.DrawRoundedRectangle(Tint("Brush.Panel", 0.95), new Pen(Res("Brush.Border"), 1), box, 3, 3);
         dc.DrawText(text, new Point(box.X + 6, box.Y + 2));
+    }
+
+    /// <summary>区間マークを、帯と両端の線で描く。選択中は濃く。開始点だけ置いた状態は破線で示す。</summary>
+    private void DrawRanges(DrawingContext dc, double w, double h, double top, bool overview)
+    {
+        var v = Viewport;
+        var edge = new Pen(Res("Brush.Range"), overview ? 1 : 2);
+        for (var i = 0; i < _ranges.Count; i++)
+        {
+            var (start, end) = _ranges[i];
+            if (end < v.StartMs || start > v.EndMs) continue;
+            var x1 = Math.Clamp(v.MsToX(start, w), 0, w);
+            var x2 = Math.Clamp(v.MsToX(end, w), 0, w);
+            var selected = _selectedRange == i;
+            dc.DrawRectangle(Tint("Brush.Range", selected ? 0.34 : 0.18), null, new Rect(x1, top + 1, Math.Max(1, x2 - x1), h - top - 2));
+            if (start >= v.StartMs) dc.DrawLine(edge, new Point(Math.Round(x1) + 0.5, top), new Point(Math.Round(x1) + 0.5, h - 1));
+            if (end <= v.EndMs) dc.DrawLine(edge, new Point(Math.Round(x2) + 0.5, top), new Point(Math.Round(x2) + 0.5, h - 1));
+        }
+        if (_pendingStartMs is long p && p >= v.StartMs && p <= v.EndMs)
+        {
+            var x = Math.Round(v.MsToX(p, w)) + 0.5;
+            dc.DrawLine(new Pen(Res("Brush.Range"), 2) { DashStyle = DashStyles.Dash }, new Point(x, top), new Point(x, h - 1));
+        }
     }
 }

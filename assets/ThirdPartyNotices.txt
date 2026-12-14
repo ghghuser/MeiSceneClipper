@@ -22,3 +22,10 @@ NAudio
   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
+
+FFmpeg
+  https://ffmpeg.org/
+  GNU Lesser General Public License (LGPL) version 2.1 or later
+  配布物の tools/ffmpeg.exe は、BtbN/FFmpeg-Builds（https://github.com/BtbN/FFmpeg-Builds）のLGPL版ビルドを
+  そのまま同梱したもの。ライセンス全文は tools/FFmpeg-LICENSE.txt を参照。
+  本ソフトはFFmpegを別プロセスとして実行するだけで、FFmpegのコードを組み込んでいない。
