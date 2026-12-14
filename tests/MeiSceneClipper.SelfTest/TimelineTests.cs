@@ -60,6 +60,16 @@ internal static class TimelineTests
         v.ZoomAt(0, 100);
         Check.That(v.TickStepMs(1000, 90) < step, "目盛り 拡大すると細かくなる");
 
+        // 表示モード
+        var m = new TimelineViewport();
+        m.SetLength(Hours3);
+        m.ZoomAt(0, 6);
+        Check.That(m.Track(FollowMode.Lock, 0, 5_000_000) && Math.Abs(m.StartMs + m.SpanMs / 2 - 5_000_000) <= 1, "モード ロックは再生位置が中央");
+        var keep = m.StartMs;
+        Check.That(!m.Track(FollowMode.Free, 0, 9_000_000) && m.StartMs == keep, "モード フリーは動かさない");
+        Check.That(!m.Reveal(FollowMode.Free, 100), "モード フリーは移動後も動かさない");
+        Check.That(m.Reveal(FollowMode.Flow, 100) && m.StartMs <= 100, "モード 流れるは見える所まで動かす");
+
         // 長さが最小幅より短いファイル
         var tiny = new TimelineViewport();
         tiny.SetLength(2_000);

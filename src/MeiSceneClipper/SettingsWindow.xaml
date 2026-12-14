@@ -31,6 +31,11 @@
         <CheckBox x:Name="MinimizeCheck" Content="{ui:T settings.tray.minimize}" Margin="26,4,0,4"
                   Click="MinimizeCheck_Click" />
 
+        <TextBlock Text="{ui:T settings.section.about}" Style="{StaticResource SectionHeader}" />
+        <TextBlock x:Name="VersionText" />
+        <TextBox x:Name="LicenseBox" IsReadOnly="True" TextWrapping="Wrap" Height="130" Margin="0,8,0,0"
+                 VerticalScrollBarVisibility="Auto" />
+
         <Button Content="{ui:T settings.close}" HorizontalAlignment="Right" Margin="0,20,0,0" MinWidth="88"
                 IsCancel="True" IsDefault="True" Click="CloseButton_Click" />
     </StackPanel>

@@ -106,7 +106,7 @@ public partial class MainWindow
         _player.Seek(Math.Min(_session.Position.TimeMs, _player.LengthMs));
         Timeline.SetLength(_player.LengthMs);
         Overview.SetLength(_player.LengthMs);
-        Timeline.EnsureVisible(_player.PositionMs);
+        Timeline.Reveal(_settings.Follow, _player.PositionMs);
         _followPreviousMs = _player.PositionMs;
         // 別のファイルへ切り替えた操作を履歴に積む（Ctrl+Zで前のファイルへ戻れる）
         if (recordUndo && previousPath is not null && !string.Equals(previousPath, identity.Path, StringComparison.OrdinalIgnoreCase))

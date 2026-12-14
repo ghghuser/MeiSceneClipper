@@ -23,7 +23,18 @@ public partial class SettingsWindow : Window
         WheelSecondsBox.Text = settings.WheelSeekSeconds.ToString(CultureInfo.InvariantCulture);
         TrayCheck.IsChecked = settings.ShowTrayIcon;
         MinimizeCheck.IsChecked = settings.MinimizeToTray;
+        VersionText.Text = Loc.Format("settings.version", Loc.Get("app.name"),
+            System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "?");
+        LicenseBox.Text = ReadResource("LICENSE.txt") + "\n\n" + ReadResource("ThirdPartyNotices.txt");
         UpdateEnabled();
+    }
+
+    private static string ReadResource(string name)
+    {
+        using var stream = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream(name);
+        if (stream is null) return "";
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
     }
 
     private void Changed()

@@ -33,6 +33,12 @@
                     <Grid Margin="0,0,0,8">
                         <TextBlock x:Name="ZoomText" Style="{StaticResource SubText}" VerticalAlignment="Center" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="FollowLockButton" Content="{ui:T main.follow.lock}" Style="{StaticResource SmallButton}"
+                                    ToolTip="{ui:T main.follow.lock.tip}" Click="FollowLock_Click" />
+                            <Button x:Name="FollowFlowButton" Content="{ui:T main.follow.flow}" Style="{StaticResource SmallButton}"
+                                    ToolTip="{ui:T main.follow.flow.tip}" Click="FollowFlow_Click" />
+                            <Button x:Name="FollowFreeButton" Content="{ui:T main.follow.free}" Style="{StaticResource SmallButton}"
+                                    ToolTip="{ui:T main.follow.free.tip}" Click="FollowFree_Click" Margin="6,0,18,0" />
                             <Button Content="&#xE71F;" Style="{StaticResource IconButton}" Margin="6,0,0,0" Padding="8,3"
                                     ToolTip="{ui:T main.zoom.out.tip}" Click="ZoomOut_Click" />
                             <Button Content="&#xE8A3;" Style="{StaticResource IconButton}" Margin="6,0,0,0" Padding="8,3"
@@ -121,12 +127,6 @@
                                TextWrapping="Wrap" FontSize="11" Margin="2,8,0,0" />
                 </Grid>
             </Border>
-
-            <StackPanel Grid.Row="3" Grid.ColumnSpan="2">
-                <TextBlock x:Name="VersionText" />
-                <TextBlock Text="{ui:T main.license}" Style="{StaticResource SubText}" />
-                <TextBlock Text="{ui:T main.thirdParty}" Style="{StaticResource SubText}" />
-            </StackPanel>
         </Grid>
 
         <!-- ファイルをドラッグしている間だけ出る案内 -->

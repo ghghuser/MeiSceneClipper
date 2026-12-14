@@ -24,7 +24,10 @@ public sealed class AppSettings
     /// <summary>前回開いたファイル。</summary>
     public string LastFile { get; set; } = "";
 
-    public WheelMode Wheel { get; set; } = WheelMode.SeekPosition;
+    public WheelMode Wheel { get; set; } = WheelMode.ScrollView;
+
+    /// <summary>時間軸の表示の動き方（ロック・流れる・フリー）。</summary>
+    public FollowMode Follow { get; set; } = FollowMode.Flow;
 
     /// <summary>ホイール1目盛りで移動する秒数（位置を移動する場合）。</summary>
     public int WheelSeekSeconds { get; set; } = 5;
@@ -41,6 +44,7 @@ public sealed class AppSettings
         if (v.TryGetValue("resumeOnStartup", out var r) && bool.TryParse(r, out var resume)) s.ResumeOnStartup = resume;
         if (v.TryGetValue("lastFile", out var f)) s.LastFile = f;
         if (v.TryGetValue("wheel", out var w) && Enum.TryParse<WheelMode>(w, true, out var mode)) s.Wheel = mode;
+        if (v.TryGetValue("follow", out var fo) && Enum.TryParse<FollowMode>(fo, true, out var fm)) s.Follow = fm;
         if (v.TryGetValue("wheelSeekSeconds", out var sec) && int.TryParse(sec, out var n))
             s.WheelSeekSeconds = Math.Clamp(n, MinWheelSeconds, MaxWheelSeconds);
         if (v.TryGetValue("showTrayIcon", out var tray) && bool.TryParse(tray, out var show)) s.ShowTrayIcon = show;
@@ -55,6 +59,7 @@ public sealed class AppSettings
         if (ResumeOnStartup != d.ResumeOnStartup) sb.Append("resumeOnStartup=").Append(ResumeOnStartup ? "true" : "false").Append('\n');
         if (LastFile.Length > 0) sb.Append("lastFile=").Append(IniFile.Escape(LastFile)).Append('\n');
         if (Wheel != d.Wheel) sb.Append("wheel=").Append(Wheel).Append('\n');
+        if (Follow != d.Follow) sb.Append("follow=").Append(Follow).Append('\n');
         if (WheelSeekSeconds != d.WheelSeekSeconds) sb.Append("wheelSeekSeconds=").Append(WheelSeekSeconds).Append('\n');
         if (ShowTrayIcon != d.ShowTrayIcon) sb.Append("showTrayIcon=").Append(ShowTrayIcon ? "true" : "false").Append('\n');
         if (MinimizeToTray != d.MinimizeToTray) sb.Append("minimizeToTray=").Append(MinimizeToTray ? "true" : "false").Append('\n');

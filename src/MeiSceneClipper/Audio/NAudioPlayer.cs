@@ -5,18 +5,20 @@ using NAudio.Wave;
 namespace MeiSceneClipper.Audio;
 
 /// <summary>
-/// NAudio（Media Foundation）による再生。位置は「出力バッファへ先読みした分」ではなく、
-/// 実際に鳴らした分から求める。シークのたびに出力を作り直し、古いバッファの音が残らないようにする。
+/// NAudio（Media Foundation）による再生。位置は「出力バッファへ先読みした分」ではなく、実際に鳴らした分から求める。
+/// 出力は再生を始めるときに作り、一時停止・移動では作り直さない（音の切れ目のノイズを避けるため。SeekFadeSource を参照）。
 /// </summary>
 internal sealed class NAudioPlayer : IAudioPlayer
 {
-    private const int BufferMs = 80;
+    private const int BufferMs = 30;
     private const int BufferCount = 3;
 
     private readonly Dispatcher _dispatcher;
     private MediaFoundationReader? _reader;
     private IWavePlayer? _out;
-    private long _baseMs;      // 現在の出力を作った時点の位置
+    private SeekFadeSource? _source;
+    private int _frameBytes = 4;
+    private long _baseMs;      // 出力が無いときの位置
     private bool _playing;
 
     public NAudioPlayer(Dispatcher dispatcher) => _dispatcher = dispatcher;
@@ -32,15 +34,8 @@ internal sealed class NAudioPlayer : IAudioPlayer
         get
         {
             if (_reader is null) return 0;
-            if (_out is null) return _baseMs;
-            if (_out is IWavePosition wp)
-            {
-                var played = wp.GetPosition() * 1000 / Math.Max(1, _reader.WaveFormat.AverageBytesPerSecond);
-                return Math.Min(LengthMs, _baseMs + played);
-            }
-            // 出力が実際の再生位置を返せない場合: 先読み分を引いた概算
-            var ahead = (long)_reader.CurrentTime.TotalMilliseconds - BufferMs * BufferCount;
-            return Math.Clamp(ahead, _baseMs, LengthMs);
+            if (_out is not IWavePosition wp || _source is null) return _baseMs;
+            return Math.Min(LengthMs, _source.PositionMs(wp.GetPosition() / _frameBytes));
         }
     }
 
@@ -55,33 +50,42 @@ internal sealed class NAudioPlayer : IAudioPlayer
     public void Play()
     {
         if (_reader is null) return;
-        if (_out is null && _baseMs >= LengthMs) return; // 末尾では再生しない（戻る/シークで位置を変える）
         if (_out is null)
         {
+            if (_baseMs >= LengthMs) return; // 末尾では再生しない（戻る/シークで位置を変える）
+            var source = new SeekFadeSource(_reader, _baseMs);
             var output = new WaveOut { BufferMilliseconds = BufferMs, NumberOfBuffers = BufferCount };
-            output.Init(_reader);
+            output.Init(new SampleToWaveProvider16(source));
             output.PlaybackStopped += OnStopped;
-            _baseMs = (long)_reader.CurrentTime.TotalMilliseconds;
+            _frameBytes = 2 * source.WaveFormat.Channels;
+            _source = source;
             _out = output;
+            output.Play();
         }
-        _out.Play();
+        else
+        {
+            _source!.SetPlay(true);
+        }
         _playing = true;
     }
 
     public void Pause()
     {
-        _out?.Pause();
+        _source?.SetPlay(false);
         _playing = false;
     }
 
     public void Seek(long ms)
     {
         if (_reader is null) return;
-        var wasPlaying = _playing;
-        ReleaseOutput();
-        _reader.CurrentTime = TimeSpan.FromMilliseconds(Math.Clamp(ms, 0, LengthMs));
+        ms = Math.Clamp(ms, 0, LengthMs);
+        if (_out is not null && _source is not null)
+        {
+            _source.RequestSeek(ms);
+            return;
+        }
+        _reader.CurrentTime = TimeSpan.FromMilliseconds(ms);
         _baseMs = (long)_reader.CurrentTime.TotalMilliseconds;
-        if (wasPlaying) Play();
     }
 
     private void OnStopped(object? sender, StoppedEventArgs e)
@@ -89,7 +93,7 @@ internal sealed class NAudioPlayer : IAudioPlayer
         // 出力のスレッドから呼ばれる場合があるため、UIスレッドへ移して処理する
         _dispatcher.InvokeAsync(() =>
         {
-            if (!ReferenceEquals(sender, _out)) return; // シークで作り直した前の出力の通知は無視
+            if (!ReferenceEquals(sender, _out)) return;
             var position = PositionMs;
             ReleaseOutput();
             _baseMs = position;
@@ -97,11 +101,12 @@ internal sealed class NAudioPlayer : IAudioPlayer
         });
     }
 
-    /// <summary>出力を止めて捨てる（バッファの音も捨てる）。リーダーは残す。</summary>
+    /// <summary>出力を止めて捨てる。リーダーは残す。</summary>
     private void ReleaseOutput()
     {
         var output = _out;
         _out = null;
+        _source = null;
         _playing = false;
         if (output is null) return;
         output.PlaybackStopped -= OnStopped;

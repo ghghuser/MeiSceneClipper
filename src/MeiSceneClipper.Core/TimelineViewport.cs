@@ -1,5 +1,18 @@
 namespace MeiSceneClipper.Core;
 
+/// <summary>再生位置に対する、表示範囲の動き方。</summary>
+public enum FollowMode
+{
+    /// <summary>常に再生位置を中央に表示する。</summary>
+    Lock,
+
+    /// <summary>再生位置が右端を越えたら、次のページへ流す。</summary>
+    Flow,
+
+    /// <summary>自動では動かさない。手で自由に動かす。</summary>
+    Free,
+}
+
 /// <summary>
 /// タイムラインの表示範囲（どこからどこまでを見ているか）。拡大縮小・スクロール・再生への追従の計算を担う。
 /// UIに依存しない。時刻はミリ秒の整数。
@@ -88,6 +101,30 @@ public sealed class TimelineViewport
         var before = StartMs;
         StartMs = currentMs - SpanMs / 10;
         Clamp();
+        return StartMs != before;
+    }
+
+    /// <summary>モードに応じた、再生中の表示の追従。変化したら true。</summary>
+    public bool Track(FollowMode mode, long previousMs, long currentMs)
+    {
+        switch (mode)
+        {
+            case FollowMode.Lock:
+                var before = StartMs;
+                CenterOn(currentMs);
+                return StartMs != before;
+            case FollowMode.Flow: return Follow(previousMs, currentMs);
+            default: return false;
+        }
+    }
+
+    /// <summary>移動・ジャンプ直後の表示。フリーでは動かさない。変化したら true。</summary>
+    public bool Reveal(FollowMode mode, long ms)
+    {
+        if (mode == FollowMode.Free) return false;
+        if (mode == FollowMode.Flow) return EnsureVisible(ms);
+        var before = StartMs;
+        CenterOn(ms);
         return StartMs != before;
     }
 

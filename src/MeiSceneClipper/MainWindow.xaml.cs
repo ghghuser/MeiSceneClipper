@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -29,8 +28,6 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "?";
-        VersionText.Text = Loc.Format("main.version", Loc.Get("app.name"), version);
 
         _settings = AppSettings.Load(_settingsPath);
         _player = new NAudioPlayer(Dispatcher);
@@ -47,6 +44,9 @@ public partial class MainWindow : Window
         PreviewKeyDown += OnPreviewKeyDown;
         StateChanged += OnStateChanged;
         ApplyTray();
+        UpdateFollowButtons();
+        SourceInitialized += (_, _) =>
+            (System.Windows.Interop.PresentationSource.FromVisual(this) as System.Windows.Interop.HwndSource)?.AddHook(OnWndProc);
 
         _uiTimer.Tick += (_, _) => RefreshPlayback();
         _uiTimer.Start();

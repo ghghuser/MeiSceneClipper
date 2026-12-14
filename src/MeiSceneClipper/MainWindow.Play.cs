@@ -44,7 +44,7 @@ public partial class MainWindow
     {
         if (!_player.IsOpen) return;
         _player.Seek(ms);
-        Timeline.EnsureVisible(_player.PositionMs);
+        Timeline.Reveal(_settings.Follow, _player.PositionMs);
         RefreshPlayback();
     }
 
@@ -60,7 +60,7 @@ public partial class MainWindow
     {
         if (!_player.IsOpen) return;
         var position = _player.PositionMs;
-        if (_player.IsPlaying) Timeline.Follow(_followPreviousMs, position);
+        if (_player.IsPlaying) Timeline.Track(_settings.Follow, _followPreviousMs, position);
         _followPreviousMs = position;
         Timeline.PositionMs = position;
         Overview.PositionMs = position;
@@ -136,5 +136,42 @@ public partial class MainWindow
             default: return;
         }
         e.Handled = true;
+    }
+}
+
+public partial class MainWindow
+{
+    private const int WM_MOUSEHWHEEL = 0x020E;
+
+    /// <summary>チルトホイール（横スクロール）は、時間軸の表示を左右に動かす。</summary>
+    private IntPtr OnWndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg != WM_MOUSEHWHEEL) return IntPtr.Zero;
+        var delta = (short)((wParam.ToInt64() >> 16) & 0xFFFF);
+        Timeline.ScrollNotches(delta / 120.0); // 右へ倒すと正＝時間が進む向き
+        handled = true;
+        return IntPtr.Zero;
+    }
+
+    private void SetFollow(FollowMode mode)
+    {
+        _settings.Follow = mode;
+        ApplySettings();
+        UpdateFollowButtons();
+        if (_player.IsOpen) Timeline.Reveal(mode, _player.PositionMs);
+    }
+
+    private void FollowLock_Click(object sender, RoutedEventArgs e) => SetFollow(FollowMode.Lock);
+    private void FollowFlow_Click(object sender, RoutedEventArgs e) => SetFollow(FollowMode.Flow);
+    private void FollowFree_Click(object sender, RoutedEventArgs e) => SetFollow(FollowMode.Free);
+
+    /// <summary>選ばれているモードのボタンを、主ボタンの見た目にする。</summary>
+    private void UpdateFollowButtons()
+    {
+        void Style(Button b, FollowMode m) =>
+            b.Style = (Style)FindResource(_settings.Follow == m ? "PrimaryButton" : "SmallButton");
+        Style(FollowLockButton, FollowMode.Lock);
+        Style(FollowFlowButton, FollowMode.Flow);
+        Style(FollowFreeButton, FollowMode.Free);
     }
 }

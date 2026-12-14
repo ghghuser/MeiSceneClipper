@@ -93,14 +93,14 @@ public sealed partial class TimelineView : FrameworkElement
         NotifyViewChanged();
     }
 
-    public void EnsureVisible(long ms)
+    public void Reveal(FollowMode mode, long ms)
     {
-        if (Viewport.EnsureVisible(ms)) NotifyViewChanged();
+        if (Viewport.Reveal(mode, ms)) NotifyViewChanged();
     }
 
-    public void Follow(long previousMs, long currentMs)
+    public void Track(FollowMode mode, long previousMs, long currentMs)
     {
-        if (Viewport.Follow(previousMs, currentMs)) NotifyViewChanged();
+        if (Viewport.Track(mode, previousMs, currentMs)) NotifyViewChanged();
     }
 
     private void NotifyViewChanged()
