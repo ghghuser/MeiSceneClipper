@@ -141,16 +141,24 @@ public partial class MainWindow
             EditSelectedRange((s, id) => RangeEditor.SetStart(s, id, _player.PositionMs), seekToStart: true)));
         menu.Items.Add(MenuEntry(Loc.Get("main.range.menu.endHere"), () =>
             EditSelectedRange((s, id) => RangeEditor.SetEnd(s, id, _player.PositionMs, _player.LengthMs))));
-        foreach (var (key, arg, delta) in new[] { ("minus", "1", -1_000L), ("minus", "0.1", -100L), ("plus", "0.1", 100L), ("plus", "1", 1_000L) })
+        foreach (var (key, arg, delta) in new[]
+                 {
+                     ("main.range.menu.start.minus", "1", -1_000L), ("main.range.menu.start.minus", "0.1", -100L),
+                     ("main.range.menu.start.plus", "0.1", 100L), ("main.range.menu.start.plus", "1", 1_000L),
+                 })
         {
             var d = delta;
-            menu.Items.Add(MenuEntry(Loc.Format("main.range.menu.start." + key, arg), () =>
+            menu.Items.Add(MenuEntry(Loc.Format(key, arg), () =>
                 EditSelectedRange((s, id) => RangeEditor.NudgeStart(s, id, d), seekToStart: true)));
         }
-        foreach (var (key, arg, delta) in new[] { ("minus", "1", -1_000L), ("minus", "0.1", -100L), ("plus", "0.1", 100L), ("plus", "1", 1_000L) })
+        foreach (var (key, arg, delta) in new[]
+                 {
+                     ("main.range.menu.end.minus", "1", -1_000L), ("main.range.menu.end.minus", "0.1", -100L),
+                     ("main.range.menu.end.plus", "0.1", 100L), ("main.range.menu.end.plus", "1", 1_000L),
+                 })
         {
             var d = delta;
-            menu.Items.Add(MenuEntry(Loc.Format("main.range.menu.end." + key, arg), () =>
+            menu.Items.Add(MenuEntry(Loc.Format(key, arg), () =>
                 EditSelectedRange((s, id) => RangeEditor.NudgeEnd(s, id, d, _player.LengthMs), seekToEnd: true)));
         }
         menu.Items.Add(MenuEntry(Loc.Get("main.menu.delete"), DeleteSelectedRange));
