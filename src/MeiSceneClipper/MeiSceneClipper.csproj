@@ -4,6 +4,8 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <!-- タスクトレイ（NotifyIcon）にだけWinFormsを使う。WPFの型と名前が衝突しないよう、暗黙usingは外す -->
+    <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>MeiSceneClipper</AssemblyName>
@@ -18,6 +20,8 @@
   <!-- WPFは暗黙usingにSystem.IOが入らない。維持すること -->
   <ItemGroup>
     <Using Include="System.IO" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
   </ItemGroup>
 
   <ItemGroup>

@@ -41,6 +41,9 @@ public sealed partial class TimelineView : FrameworkElement
     /// <summary>クリック・ドラッグの確定で、移動先の時刻を通知する。</summary>
     public event Action<long>? SeekRequested;
 
+    /// <summary>Ctrlなしのホイール。引数は、進む向きを正とした目盛り数と、Shiftが押されているか。</summary>
+    public event Action<double, bool>? WheelMoved;
+
     /// <summary>拡大縮小・スクロールで表示範囲が変わった。</summary>
     public event Action? ViewChanged;
 

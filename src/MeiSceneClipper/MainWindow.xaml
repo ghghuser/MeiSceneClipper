@@ -11,6 +11,7 @@
         <Grid Margin="12">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
@@ -19,15 +20,25 @@
                 <ColumnDefinition Width="300" />
             </Grid.ColumnDefinitions>
 
+            <!-- 最上段: アプリ名と、右上の設定アイコン -->
+            <Grid Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,8">
+                <TextBlock Text="{ui:T app.name}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,0,0" />
+                <Button x:Name="SettingsButton" HorizontalAlignment="Right" Margin="0" Content="&#xE713;"
+                        Style="{StaticResource IconButton}" ToolTip="{ui:T main.settings.tip}" Click="SettingsButton_Click" />
+            </Grid>
+
             <!-- 上: 時間軸（拡大縮小・マーク表示）と、全体を見渡すバー。波形はM5で時間軸の中に描く -->
-            <Border Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource Panel}" Margin="0,0,0,8">
+            <Border Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Panel}" Margin="0,0,0,8">
                 <StackPanel Margin="10">
                     <Grid Margin="0,0,0,8">
                         <TextBlock x:Name="ZoomText" Style="{StaticResource SubText}" VerticalAlignment="Center" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Content="{ui:T main.zoom.out}" Style="{StaticResource SmallButton}" Click="ZoomOut_Click" />
-                            <Button Content="{ui:T main.zoom.in}" Style="{StaticResource SmallButton}" Click="ZoomIn_Click" />
-                            <Button Content="{ui:T main.zoom.full}" Style="{StaticResource SmallButton}" Click="ZoomFull_Click" />
+                            <Button Content="&#xE71F;" Style="{StaticResource IconButton}" Margin="6,0,0,0" Padding="8,3"
+                                    ToolTip="{ui:T main.zoom.out.tip}" Click="ZoomOut_Click" />
+                            <Button Content="&#xE8A3;" Style="{StaticResource IconButton}" Margin="6,0,0,0" Padding="8,3"
+                                    ToolTip="{ui:T main.zoom.in.tip}" Click="ZoomIn_Click" />
+                            <Button Content="{ui:T main.zoom.full}" Style="{StaticResource SmallButton}"
+                                    ToolTip="{ui:T main.zoom.full.tip}" Click="ZoomFull_Click" />
                         </StackPanel>
                     </Grid>
                     <ui:TimelineView x:Name="Timeline" Height="96" />
@@ -36,15 +47,16 @@
             </Border>
 
             <!-- 中央: 再生操作 -->
-            <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Panel}" Margin="0,0,8,8">
+            <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource Panel}" Margin="0,0,8,8">
                 <StackPanel Margin="16" VerticalAlignment="Center">
                     <Button x:Name="OpenButton" Content="{ui:T main.open}" HorizontalAlignment="Left" Click="OpenButton_Click" />
                     <TextBlock x:Name="FileNameText" Text="{ui:T main.noFile}" Style="{StaticResource SubText}"
                                TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
                     <TextBlock x:Name="TimeText" Text="0:00:00 / 0:00:00" FontSize="32" FontWeight="Light" Margin="0,4,0,14" />
                     <WrapPanel x:Name="SeekPanel">
-                        <Button x:Name="PlayButton" Content="{ui:T main.play}" MinWidth="116"
-                                Style="{StaticResource PrimaryButton}" Click="PlayButton_Click" />
+                        <Button x:Name="PlayButton" Content="&#xE768;" MinWidth="76"
+                                Style="{StaticResource PrimaryButton}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                FontSize="20" ToolTip="{ui:T main.play.tip}" Click="PlayButton_Click" />
                     </WrapPanel>
                     <Button x:Name="AddMarkButton" Content="{ui:T main.mark.add}" HorizontalAlignment="Left"
                             Click="AddMarkButton_Click" />
@@ -53,7 +65,7 @@
             </Border>
 
             <!-- 右: マーク一覧（区間一覧はM2でタブとして追加）。名前変更・位置調整・削除は右クリック -->
-            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Panel}" Margin="0,0,0,8">
+            <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource Panel}" Margin="0,0,0,8">
                 <Grid Margin="8">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -110,7 +122,7 @@
                 </Grid>
             </Border>
 
-            <StackPanel Grid.Row="2" Grid.ColumnSpan="2">
+            <StackPanel Grid.Row="3" Grid.ColumnSpan="2">
                 <TextBlock x:Name="VersionText" />
                 <TextBlock Text="{ui:T main.license}" Style="{StaticResource SubText}" />
                 <TextBlock Text="{ui:T main.thirdParty}" Style="{StaticResource SubText}" />

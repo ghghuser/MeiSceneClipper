@@ -59,18 +59,33 @@ public sealed partial class TimelineView
         InvalidateVisual();
     }
 
+    /// <summary>
+    /// ホイール。Ctrl+ホイールは拡大縮小（ブラウザと同じ。カーソル位置が中心）。
+    /// それ以外は WheelMoved で通知し、割り当て（位置の移動か、表示のスクロールか）は呼び出し側が決める。
+    /// </summary>
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         base.OnMouseWheel(e);
-        if (IsOverview || Viewport.LengthMs <= 0) return;
-        var width = ActualWidth;
-        var notches = e.Delta / 120.0;
-        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
-            Viewport.ScrollBy((long)(-notches * Viewport.SpanMs * 0.1));
+        if (Viewport.LengthMs <= 0) return;
+        var notches = e.Delta / 120.0; // 奥へ回す（上）が正
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        {
+            if (IsOverview) return;
+            Viewport.ZoomAt(Viewport.XToMs(e.GetPosition(this).X, ActualWidth), Math.Pow(1.3, notches));
+            NotifyViewChanged();
+        }
         else
-            Viewport.ZoomAt(Viewport.XToMs(e.GetPosition(this).X, width), Math.Pow(1.3, notches)); // カーソル位置を中心に拡大縮小
-        NotifyViewChanged();
+        {
+            WheelMoved?.Invoke(-notches, Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)); // 手前へ回す（下）で時間が進む
+        }
         e.Handled = true;
+    }
+
+    /// <summary>表示範囲を、表示幅の1割 × 目盛り数だけ左右へ動かす（正で右＝時間が進む方向）。</summary>
+    public void ScrollNotches(double forwardNotches)
+    {
+        Viewport.ScrollBy((long)(forwardNotches * Viewport.SpanMs * 0.1));
+        NotifyViewChanged();
     }
 
     /// <summary>横位置に対応する時刻。マークの近くなら、そのマークの時刻に吸着する。</summary>

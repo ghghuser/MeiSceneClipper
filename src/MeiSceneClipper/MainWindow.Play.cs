@@ -10,6 +10,10 @@ namespace MeiSceneClipper;
 // 再生・移動・時間軸（拡大縮小）・キー操作。
 public partial class MainWindow
 {
+    // 再生/一時停止は、アイコンの字形（Segoe Fluent Icons / Segoe MDL2 Assets）で表す
+    private const string PlayGlyph = "\uE768";
+    private const string PauseGlyph = "\uE769";
+
     private long _followPreviousMs;
 
     private void PlayButton_Click(object sender, RoutedEventArgs e) => TogglePlay();
@@ -64,7 +68,15 @@ public partial class MainWindow
         TimeText.Text = Loc.Format("main.time", TimeFormat.Format(position), TimeFormat.Format(_player.LengthMs));
         // 緑=動作中
         TimeText.Foreground = (Brush)FindResource(_player.IsPlaying ? "Brush.Ok" : "Brush.Text");
-        PlayButton.Content = _player.IsPlaying ? Loc.Get("main.pause") : Loc.Get("main.play");
+        PlayButton.Content = _player.IsPlaying ? PauseGlyph : PlayGlyph;
+    }
+
+    /// <summary>Ctrlなしのホイール。設定により「位置を前後に移動」か「表示を左右にスクロール」。Shiftで逆になる。</summary>
+    private void OnTimelineWheel(double forwardNotches, bool shift)
+    {
+        var seek = (_settings.Wheel == WheelMode.SeekPosition) != shift;
+        if (seek) SeekBy((long)(forwardNotches * _settings.WheelSeekSeconds * 1000));
+        else Timeline.ScrollNotches(forwardNotches);
     }
 
     // 拡大縮小: ボタンは再生位置（見えていなければ表示の中央）を中心にする。ホイールはカーソル位置が中心
@@ -110,7 +122,11 @@ public partial class MainWindow
             case Key.Down when plain: JumpToNextMark(); break;
             case Key.F2 when plain: StartRename(); break;
             case Key.Delete when plain: DeleteSelectedMark(); break;
-            case Key.Z when mods == ModifierKeys.Control: UndoMarkEdit(); break;
+            case Key.Z when mods == ModifierKeys.Control: Undo(); break;
+            // 拡大縮小はブラウザと同じ: Ctrl + / Ctrl - / Ctrl 0
+            case Key.OemPlus or Key.Add when ctrl && !mods.HasFlag(ModifierKeys.Alt): Timeline.Zoom(1.6, ZoomAnchor()); break;
+            case Key.OemMinus or Key.Subtract when ctrl && !mods.HasFlag(ModifierKeys.Alt): Timeline.Zoom(1 / 1.6, ZoomAnchor()); break;
+            case Key.D0 or Key.NumPad0 when ctrl && !mods.HasFlag(ModifierKeys.Alt): Timeline.ZoomFull(); break;
             case Key.O when mods == ModifierKeys.Control: ShowOpenDialog(); break;
             case Key.Left or Key.Right when !mods.HasFlag(ModifierKeys.Alt):
                 // 5秒 / Ctrl 10秒 / Shift 30秒 / Ctrl+Shift 1分

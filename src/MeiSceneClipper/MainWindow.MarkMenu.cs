@@ -39,7 +39,7 @@ public partial class MainWindow
     {
         var mark = SelectedMark();
         if (mark is null || _session is null) return;
-        _history.Push(_session.Marks);
+        _history.PushMarks(_sessionKey, _session.Marks);
         MarkEditor.Remove(_session, mark.Id);
         OnMarksChanged(null);
     }
@@ -48,7 +48,7 @@ public partial class MainWindow
     {
         var mark = SelectedMark();
         if (mark is null || _session is null) return;
-        _history.Push(_session.Marks);
+        _history.PushMarks(_sessionKey, _session.Marks);
         if (!MarkEditor.Move(_session, mark.Id, deltaMs, _player.LengthMs))
         {
             _history.DropLast();
@@ -62,7 +62,7 @@ public partial class MainWindow
     {
         var mark = SelectedMark();
         if (mark is null || _session is null || !_player.IsOpen) return;
-        _history.Push(_session.Marks);
+        _history.PushMarks(_sessionKey, _session.Marks);
         if (!MarkEditor.SetTime(_session, mark.Id, _player.PositionMs, _player.LengthMs))
         {
             _history.DropLast();
@@ -71,14 +71,27 @@ public partial class MainWindow
         OnMarksChanged(mark.Id);
     }
 
-    private void UndoMarkEdit()
+    /// <summary>
+    /// 元に戻す（Ctrl+Z）。マークの編集は変更前へ、別のファイルを開いた操作は前のファイルへ戻す
+    /// （前のファイルのマークと位置は、ファイルごとの記録から復元される）。
+    /// </summary>
+    private void Undo()
     {
-        if (_session is null) return;
-        var previous = _history.Pop();
-        if (previous is null) return;
-        _session.Marks.Clear();
-        _session.Marks.AddRange(previous);
-        OnMarksChanged(null);
+        while (_history.Pop() is { } entry)
+        {
+            if (entry.IsFileSwitch)
+            {
+                var path = entry.PreviousPath!;
+                if (File.Exists(path)) OpenFile(path, recordUndo: false);
+                else ShowMessage(Loc.Format("main.err.undoFile", path));
+                return;
+            }
+            if (_session is null || entry.SessionKey != _sessionKey) continue; // 別のファイルの編集は、ここでは戻せない
+            _session.Marks.Clear();
+            _session.Marks.AddRange(entry.MarksBefore!);
+            OnMarksChanged(null);
+            return;
+        }
     }
 
     // 名前のその場編集: Enterで確定、Escで取り消し、入力欄の外を押しても確定する
@@ -125,7 +138,7 @@ public partial class MainWindow
     {
         if (!row.IsEditing || _session is null) return;
         row.IsEditing = false;
-        _history.Push(_session.Marks);
+        _history.PushMarks(_sessionKey, _session.Marks);
         if (!MarkEditor.Rename(_session, row.Mark.Id, row.EditText.Trim()))
         {
             _history.DropLast();

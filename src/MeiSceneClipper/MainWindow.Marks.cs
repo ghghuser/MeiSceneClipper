@@ -9,7 +9,7 @@ namespace MeiSceneClipper;
 // ジャンプ用マークの追加・一覧・移動。変更のたびに作業の記録へ即時保存し、「元に戻す」用の履歴を積む。
 public partial class MainWindow
 {
-    private readonly MarkHistory _history = new();
+    private readonly EditHistory _history = new();
     private bool _suppressSelection;
 
     private void AddMarkButton_Click(object sender, RoutedEventArgs e) => AddMarkHere();
@@ -17,7 +17,7 @@ public partial class MainWindow
     private void AddMarkHere()
     {
         if (_session is null || !_player.IsOpen) return;
-        _history.Push(_session.Marks);
+        _history.PushMarks(_sessionKey, _session.Marks);
         var mark = MarkEditor.Add(_session, _session.Files[0].Id, _player.PositionMs);
         OnMarksChanged(mark.Id);
     }

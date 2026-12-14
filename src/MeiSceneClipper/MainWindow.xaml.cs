@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _uiTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private readonly DispatcherTimer _saveTimer = new() { Interval = TimeSpan.FromSeconds(5) };
 
+    private TrayIcon? _tray;
     private Session? _session;
     private string _sessionKey = "";
     private long _lastSavedPositionMs = -1;
@@ -41,7 +42,11 @@ public partial class MainWindow : Window
         Timeline.SeekRequested += SeekTo;
         Overview.SeekRequested += SeekTo;
         Timeline.ViewChanged += OnTimelineViewChanged;
+        Timeline.WheelMoved += OnTimelineWheel;
+        Overview.WheelMoved += OnTimelineWheel;
         PreviewKeyDown += OnPreviewKeyDown;
+        StateChanged += OnStateChanged;
+        ApplyTray();
 
         _uiTimer.Tick += (_, _) => RefreshPlayback();
         _uiTimer.Start();
@@ -53,6 +58,7 @@ public partial class MainWindow : Window
         {
             SaveSession();
             _player.Dispose();
+            _tray?.Dispose();
         };
     }
 
@@ -95,5 +101,43 @@ public partial class MainWindow : Window
     {
         MessageText.Text = "";
         MessageText.Visibility = Visibility.Collapsed;
+    }
+
+    // ---- 設定の反映・タスクトレイ ----
+
+    private void SettingsButton_Click(object sender, RoutedEventArgs e) =>
+        new SettingsWindow(_settings, ApplySettings) { Owner = this }.ShowDialog();
+
+    /// <summary>設定ウィンドウでの変更のたびに呼ぶ。保存し、トレイの表示を合わせる。</summary>
+    private void ApplySettings()
+    {
+        var error = _settings.Save(_settingsPath);
+        if (error is not null) ShowMessage(Loc.Format("main.err.save", error));
+        ApplyTray();
+    }
+
+    private void ApplyTray()
+    {
+        if (_settings.ShowTrayIcon)
+        {
+            _tray ??= new TrayIcon(RestoreWindow, TogglePlay, () => Application.Current.Shutdown());
+            _tray.Visible = true;
+        }
+        else if (_tray is not null)
+        {
+            _tray.Visible = false;
+        }
+    }
+
+    private void RestoreWindow()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    private void OnStateChanged(object? sender, EventArgs e)
+    {
+        if (WindowState == WindowState.Minimized && _settings is { MinimizeToTray: true, ShowTrayIcon: true }) Hide();
     }
 }

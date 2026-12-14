@@ -60,7 +60,7 @@ public partial class MainWindow
         Dispatcher.InvokeAsync(() => OpenFile(path));
     }
 
-    private void OpenFile(string path)
+    private void OpenFile(string path, bool recordUndo = true)
     {
         if (ShortcutResolver.IsShortcut(path))
         {
@@ -74,6 +74,7 @@ public partial class MainWindow
         }
 
         SaveSession(); // 開いていた作業を先に記録する
+        var previousPath = _session?.Files[0].Path;
 
         FileRef identity;
         try
@@ -107,7 +108,9 @@ public partial class MainWindow
         Overview.SetLength(_player.LengthMs);
         Timeline.EnsureVisible(_player.PositionMs);
         _followPreviousMs = _player.PositionMs;
-        _history.Clear();
+        // 別のファイルへ切り替えた操作を履歴に積む（Ctrl+Zで前のファイルへ戻れる）
+        if (recordUndo && previousPath is not null && !string.Equals(previousPath, identity.Path, StringComparison.OrdinalIgnoreCase))
+            _history.PushFileSwitch(previousPath);
         UpdateZoomText();
         FileNameText.Text = Path.GetFileName(identity.Path);
         RebuildMarkList(null);
