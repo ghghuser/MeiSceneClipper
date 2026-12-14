@@ -39,19 +39,22 @@ internal static class MarkTests
         Check.Equal(600_000L, a.TimeMs, "現在位置に合わせる 長さを超えない");
         Check.That(MarkEditor.Remove(s, a.Id) && s.Marks.All(m => m.Id != a.Id), "削除");
 
-        // 元に戻す: 変更前の状態を積み、取り出すと復元できる
-        var history = new MarkHistory();
+        // 元に戻す: マーク編集とファイル切り替えを、1本の履歴に積む
+        var history = new EditHistory();
         var before = s.Marks.Count;
-        history.Push(s.Marks);
+        history.PushMarks("k", s.Marks);
         MarkEditor.Remove(s, b.Id);
-        var undone = history.Pop();
-        Check.Equal(before, undone?.Count ?? -1, "元に戻す 削除前の件数");
-        Check.That(undone is not null && !ReferenceEquals(undone[0], s.Marks.FirstOrDefault()), "元に戻す 保存した複製は元と別物");
+        history.PushFileSwitch(@"D:\音声\a.mp3");
+        var switched = history.Pop();
+        Check.That(switched is { IsFileSwitch: true, PreviousPath: @"D:\音声\a.mp3" }, "元に戻す 最後に積んだファイル切り替えが先に出る");
+        var edit = history.Pop();
+        Check.That(edit is { IsFileSwitch: false, SessionKey: "k" } && edit.MarksBefore!.Count == before, "元に戻す 削除前のマーク");
+        Check.That(edit?.MarksBefore is { } copy && !ReferenceEquals(copy[0], s.Marks.FirstOrDefault()), "元に戻す 保存した複製は元と別物");
         Check.That(history.Pop() is null, "元に戻す 空なら null");
-        for (var i = 0; i < 150; i++) history.Push(s.Marks);
+        for (var i = 0; i < 150; i++) history.PushMarks("k", s.Marks);
         var depth = 0;
         while (history.Pop() is not null) depth++;
-        Check.Equal(MarkHistory.MaxDepth, depth, "元に戻す 上限を超えて積まない");
+        Check.Equal(EditHistory.MaxDepth, depth, "元に戻す 上限を超えて積まない");
 
         var nav = new List<Mark>
         {

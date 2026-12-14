@@ -2,28 +2,62 @@ using System.Text;
 
 namespace MeiSceneClipper.Core;
 
+/// <summary>時間軸のマウスホイール（Shiftを押すと、もう一方の動作になる）。Ctrl+ホイールは常に拡大縮小。</summary>
+public enum WheelMode
+{
+    /// <summary>再生位置を前後に移動する。</summary>
+    SeekPosition,
+
+    /// <summary>表示範囲を左右にスクロールする。</summary>
+    ScrollView,
+}
+
 /// <summary>全体の設定（data/settings.ini）。初期値のままの項目は書かない。</summary>
 public sealed class AppSettings
 {
+    public const int MinWheelSeconds = 1;
+    public const int MaxWheelSeconds = 60;
+
     /// <summary>起動時に前回のファイルを開き、前回の位置へ戻る。</summary>
     public bool ResumeOnStartup { get; set; } = true;
 
     /// <summary>前回開いたファイル。</summary>
     public string LastFile { get; set; } = "";
 
+    public WheelMode Wheel { get; set; } = WheelMode.SeekPosition;
+
+    /// <summary>ホイール1目盛りで移動する秒数（位置を移動する場合）。</summary>
+    public int WheelSeekSeconds { get; set; } = 5;
+
+    public bool ShowTrayIcon { get; set; } = true;
+
+    /// <summary>最小化したとき、タスクバーではなくトレイへ格納する（トレイ表示が有効なときだけ働く）。</summary>
+    public bool MinimizeToTray { get; set; }
+
     public static AppSettings FromIni(IniFile ini)
     {
         var s = new AppSettings();
-        if (ini.Values.TryGetValue("resumeOnStartup", out var r) && bool.TryParse(r, out var b)) s.ResumeOnStartup = b;
-        if (ini.Values.TryGetValue("lastFile", out var f)) s.LastFile = f;
+        var v = ini.Values;
+        if (v.TryGetValue("resumeOnStartup", out var r) && bool.TryParse(r, out var resume)) s.ResumeOnStartup = resume;
+        if (v.TryGetValue("lastFile", out var f)) s.LastFile = f;
+        if (v.TryGetValue("wheel", out var w) && Enum.TryParse<WheelMode>(w, true, out var mode)) s.Wheel = mode;
+        if (v.TryGetValue("wheelSeekSeconds", out var sec) && int.TryParse(sec, out var n))
+            s.WheelSeekSeconds = Math.Clamp(n, MinWheelSeconds, MaxWheelSeconds);
+        if (v.TryGetValue("showTrayIcon", out var tray) && bool.TryParse(tray, out var show)) s.ShowTrayIcon = show;
+        if (v.TryGetValue("minimizeToTray", out var min) && bool.TryParse(min, out var toTray)) s.MinimizeToTray = toTray;
         return s;
     }
 
     public string ToIniText()
     {
+        var d = new AppSettings();
         var sb = new StringBuilder("; 設定。初期値のままの項目は書かない。\n");
-        if (!ResumeOnStartup) sb.Append("resumeOnStartup=false\n");
+        if (ResumeOnStartup != d.ResumeOnStartup) sb.Append("resumeOnStartup=").Append(ResumeOnStartup ? "true" : "false").Append('\n');
         if (LastFile.Length > 0) sb.Append("lastFile=").Append(IniFile.Escape(LastFile)).Append('\n');
+        if (Wheel != d.Wheel) sb.Append("wheel=").Append(Wheel).Append('\n');
+        if (WheelSeekSeconds != d.WheelSeekSeconds) sb.Append("wheelSeekSeconds=").Append(WheelSeekSeconds).Append('\n');
+        if (ShowTrayIcon != d.ShowTrayIcon) sb.Append("showTrayIcon=").Append(ShowTrayIcon ? "true" : "false").Append('\n');
+        if (MinimizeToTray != d.MinimizeToTray) sb.Append("minimizeToTray=").Append(MinimizeToTray ? "true" : "false").Append('\n');
         return sb.ToString();
     }
 

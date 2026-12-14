@@ -112,5 +112,16 @@ internal static class SessionTests
         var back = AppSettings.Load(path);
         Check.That(!back.ResumeOnStartup, "設定 再開の無効を復元");
         Check.Equal(@"D:\new\音声 1.mp3", back.LastFile, "設定 パスの \\n が改行にならない");
+
+        var more = new AppSettings { Wheel = WheelMode.ScrollView, WheelSeekSeconds = 10, ShowTrayIcon = false, MinimizeToTray = true };
+        more.Save(path);
+        var again = AppSettings.Load(path);
+        Check.That(again.Wheel == WheelMode.ScrollView && again.WheelSeekSeconds == 10, "設定 ホイールの動作と移動量を復元");
+        Check.That(!again.ShowTrayIcon && again.MinimizeToTray, "設定 トレイの設定を復元");
+        Check.That(again.ResumeOnStartup, "設定 書かなかった項目は初期値");
+        File.WriteAllText(path, "wheelSeekSeconds=999\nwheel=でたらめ\nshowTrayIcon=はい\n");
+        var bad = AppSettings.Load(path);
+        Check.That(bad.WheelSeekSeconds == AppSettings.MaxWheelSeconds && bad.Wheel == WheelMode.SeekPosition && bad.ShowTrayIcon,
+            "設定 不正な値は範囲に収める、または初期値にする");
     }
 }
