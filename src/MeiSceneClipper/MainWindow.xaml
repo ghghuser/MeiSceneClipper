@@ -33,12 +33,17 @@
                     <Grid Margin="0,0,0,8">
                         <TextBlock x:Name="ZoomText" Style="{StaticResource SubText}" VerticalAlignment="Center" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button x:Name="FollowLockButton" Content="{ui:T main.follow.lock}" Style="{StaticResource SmallButton}"
-                                    ToolTip="{ui:T main.follow.lock.tip}" Click="FollowLock_Click" />
-                            <Button x:Name="FollowFlowButton" Content="{ui:T main.follow.flow}" Style="{StaticResource SmallButton}"
-                                    ToolTip="{ui:T main.follow.flow.tip}" Click="FollowFlow_Click" />
-                            <Button x:Name="FollowFreeButton" Content="{ui:T main.follow.free}" Style="{StaticResource SmallButton}"
-                                    ToolTip="{ui:T main.follow.free.tip}" Click="FollowFree_Click" Margin="6,0,18,0" />
+                            <Border CornerRadius="6" ClipToBounds="True" BorderBrush="{DynamicResource Brush.Border}"
+                                    BorderThickness="1" Margin="0,0,18,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="FollowLockButton" Content="{ui:T main.follow.lock}" Style="{StaticResource SegButton}"
+                                            ToolTip="{ui:T main.follow.lock.tip}" Click="FollowLock_Click" />
+                                    <Button x:Name="FollowFlowButton" Content="{ui:T main.follow.flow}" Style="{StaticResource SegButton}"
+                                            ToolTip="{ui:T main.follow.flow.tip}" Click="FollowFlow_Click" />
+                                    <Button x:Name="FollowFreeButton" Content="{ui:T main.follow.free}" Style="{StaticResource SegButton}"
+                                            ToolTip="{ui:T main.follow.free.tip}" Click="FollowFree_Click" />
+                                </StackPanel>
+                            </Border>
                             <Button Content="&#xE71F;" Style="{StaticResource IconButton}" Margin="6,0,0,0" Padding="8,3"
                                     ToolTip="{ui:T main.zoom.out.tip}" Click="ZoomOut_Click" />
                             <Button Content="&#xE8A3;" Style="{StaticResource IconButton}" Margin="6,0,0,0" Padding="8,3"
@@ -48,6 +53,8 @@
                         </StackPanel>
                     </Grid>
                     <ui:TimelineView x:Name="Timeline" Height="96" />
+                    <ScrollBar x:Name="TimeScroll" Orientation="Horizontal" Style="{StaticResource HScrollBar}"
+                               Margin="0,4,0,0" Scroll="TimeScroll_Scroll" />
                     <ui:TimelineView x:Name="Overview" Height="26" Margin="0,8,0,0" IsOverview="True" />
                 </StackPanel>
             </Border>

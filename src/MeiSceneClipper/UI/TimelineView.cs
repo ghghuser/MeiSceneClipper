@@ -44,6 +44,9 @@ public sealed partial class TimelineView : FrameworkElement
     /// <summary>Ctrlなしのホイール。引数は、進む向きを正とした目盛り数と、Shiftが押されているか。</summary>
     public event Action<double, bool>? WheelMoved;
 
+    /// <summary>利用者が手で表示をスクロールした（ホイール・チルト・スクロールバー）。</summary>
+    public event Action? UserScrolled;
+
     /// <summary>拡大縮小・スクロールで表示範囲が変わった。</summary>
     public event Action? ViewChanged;
 

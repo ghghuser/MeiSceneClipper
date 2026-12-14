@@ -95,6 +95,7 @@ public partial class MainWindow
     {
         Overview.InvalidateVisual();
         UpdateZoomText();
+        UpdateScrollBar();
     }
 
     private void UpdateZoomText()
@@ -165,13 +166,36 @@ public partial class MainWindow
     private void FollowFlow_Click(object sender, RoutedEventArgs e) => SetFollow(FollowMode.Flow);
     private void FollowFree_Click(object sender, RoutedEventArgs e) => SetFollow(FollowMode.Free);
 
-    /// <summary>選ばれているモードのボタンを、主ボタンの見た目にする。</summary>
+    /// <summary>選ばれているモードのボタンを強調する。</summary>
     private void UpdateFollowButtons()
     {
-        void Style(Button b, FollowMode m) =>
-            b.Style = (Style)FindResource(_settings.Follow == m ? "PrimaryButton" : "SmallButton");
-        Style(FollowLockButton, FollowMode.Lock);
-        Style(FollowFlowButton, FollowMode.Flow);
-        Style(FollowFreeButton, FollowMode.Free);
+        FollowLockButton.Tag = _settings.Follow == FollowMode.Lock ? "on" : null;
+        FollowFlowButton.Tag = _settings.Follow == FollowMode.Flow ? "on" : null;
+        FollowFreeButton.Tag = _settings.Follow == FollowMode.Free ? "on" : null;
+    }
+
+    /// <summary>手で表示を動かしたら、自動では動かさない「自由」に切り替える。</summary>
+    private void OnUserScrolled()
+    {
+        if (_settings.Follow != FollowMode.Free) SetFollow(FollowMode.Free);
+    }
+
+    private void TimeScroll_Scroll(object sender, System.Windows.Controls.Primitives.ScrollEventArgs e)
+    {
+        Timeline.ScrollToMs((long)e.NewValue);
+    }
+
+    /// <summary>表示範囲の変化を、横スクロールバーへ反映する（拡大していなければ隠す）。</summary>
+    private void UpdateScrollBar()
+    {
+        var view = Timeline.Viewport;
+        TimeScroll.Visibility = view.IsZoomed ? Visibility.Visible : Visibility.Hidden;
+        if (!view.IsZoomed) return;
+        TimeScroll.Minimum = 0;
+        TimeScroll.Maximum = view.LengthMs - view.SpanMs;
+        TimeScroll.ViewportSize = view.SpanMs;
+        TimeScroll.LargeChange = view.SpanMs * 0.9;
+        TimeScroll.SmallChange = view.SpanMs * 0.1;
+        TimeScroll.Value = view.StartMs;
     }
 }

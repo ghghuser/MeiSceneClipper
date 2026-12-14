@@ -86,6 +86,15 @@ public sealed partial class TimelineView
     {
         Viewport.ScrollBy((long)(forwardNotches * Viewport.SpanMs * 0.1));
         NotifyViewChanged();
+        UserScrolled?.Invoke();
+    }
+
+    /// <summary>横スクロールバー用。表示の左端を指定の時刻へ動かす。</summary>
+    public void ScrollToMs(long startMs)
+    {
+        Viewport.ScrollBy(startMs - Viewport.StartMs);
+        NotifyViewChanged();
+        UserScrolled?.Invoke();
     }
 
     /// <summary>横位置に対応する時刻。マークの近くなら、そのマークの時刻に吸着する。</summary>

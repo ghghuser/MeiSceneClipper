@@ -6,7 +6,10 @@
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{DynamicResource Brush.Bg}">
     <!-- 変更は、その場で反映して保存する。閉じるボタンは、ウィンドウを閉じるだけ -->
-    <StackPanel Margin="24,16,24,20">
+    <StackPanel Margin="24,12,24,20">
+        <TabControl>
+            <TabItem Header="{ui:T settings.tab.general}">
+                <StackPanel Margin="0,4,0,0" MinHeight="340">
         <TextBlock Text="{ui:T settings.section.start}" Style="{StaticResource SectionHeader}" Margin="0,0,0,4" />
         <CheckBox x:Name="ResumeCheck" Content="{ui:T settings.resume}" Click="ResumeCheck_Click" />
 
@@ -31,10 +34,17 @@
         <CheckBox x:Name="MinimizeCheck" Content="{ui:T settings.tray.minimize}" Margin="26,4,0,4"
                   Click="MinimizeCheck_Click" />
 
-        <TextBlock Text="{ui:T settings.section.about}" Style="{StaticResource SectionHeader}" />
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="{ui:T settings.tab.about}">
+                <StackPanel Margin="0,14,0,0" MinHeight="340">
         <TextBlock x:Name="VersionText" />
-        <TextBox x:Name="LicenseBox" IsReadOnly="True" TextWrapping="Wrap" Height="130" Margin="0,8,0,0"
+        <TextBox x:Name="LicenseBox" IsReadOnly="True" TextWrapping="Wrap" Height="260" Margin="0,8,0,0"
                  VerticalScrollBarVisibility="Auto" />
+
+                </StackPanel>
+            </TabItem>
+        </TabControl>
 
         <Button Content="{ui:T settings.close}" HorizontalAlignment="Right" Margin="0,20,0,0" MinWidth="88"
                 IsCancel="True" IsDefault="True" Click="CloseButton_Click" />

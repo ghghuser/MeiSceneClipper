@@ -39,6 +39,7 @@ public partial class MainWindow : Window
         Timeline.SeekRequested += SeekTo;
         Overview.SeekRequested += SeekTo;
         Timeline.ViewChanged += OnTimelineViewChanged;
+        Timeline.UserScrolled += OnUserScrolled;
         Timeline.WheelMoved += OnTimelineWheel;
         Overview.WheelMoved += OnTimelineWheel;
         PreviewKeyDown += OnPreviewKeyDown;
