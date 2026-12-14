@@ -46,7 +46,7 @@ public partial class MainWindow : Window
         ApplyTray();
         UpdateFollowButtons();
         SourceInitialized += (_, _) =>
-            (System.Windows.Interop.PresentationSource.FromVisual(this) as System.Windows.Interop.HwndSource)?.AddHook(OnWndProc);
+            (System.Windows.PresentationSource.FromVisual(this) as System.Windows.Interop.HwndSource)?.AddHook(OnWndProc);
 
         _uiTimer.Tick += (_, _) => RefreshPlayback();
         _uiTimer.Start();

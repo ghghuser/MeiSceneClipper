@@ -1,6 +1,7 @@
 using System.Windows.Threading;
 using MeiSceneClipper.Core;
 using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
 
 namespace MeiSceneClipper.Audio;
 
