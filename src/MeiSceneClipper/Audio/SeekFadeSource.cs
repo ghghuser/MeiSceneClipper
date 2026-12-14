@@ -57,9 +57,9 @@ internal sealed class SeekFadeSource : ISampleProvider
         return s.Moving ? s.BaseMs + Math.Max(0, playedFrames - s.StartFrame) * 1000 / _rate : s.BaseMs;
     }
 
-    public int Read(float[] buffer, int offset, int count)
+    public int Read(Span<float> buffer)
     {
-        var frames = count / _channels;
+        var frames = buffer.Length / _channels;
         var done = 0;
         while (done < frames)
         {
@@ -69,7 +69,7 @@ internal sealed class SeekFadeSource : ISampleProvider
             {
                 if (seekMs >= 0) { DoSeek(seekMs, done); continue; }
                 if (_moving) Mark(done, false, ReaderMs(), false);
-                Array.Clear(buffer, offset + done * _channels, (frames - done) * _channels);
+                buffer.Slice(done * _channels, (frames - done) * _channels).Clear();
                 done = frames;
                 break;
             }
@@ -77,8 +77,8 @@ internal sealed class SeekFadeSource : ISampleProvider
 
             var n = Math.Min(frames - done, MaxChunkFrames);
             if (silence) n = Math.Min(n, (int)Math.Ceiling(_gain / _step)); // 音量が0になるところまで
-            var at = offset + done * _channels;
-            var got = _src.Read(buffer, at, n * _channels) / _channels;
+            var at = done * _channels;
+            var got = _src.Read(buffer.Slice(at, n * _channels)) / _channels;
             if (got == 0)
             {
                 if (!silence) break; // 末尾。ここで終える
