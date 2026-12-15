@@ -9,8 +9,8 @@ internal static class RangeTests
     public static void Run()
     {
         var s = new Session { Files = { new FileRef { Id = 1 } } };
-        var r = RangeEditor.Add(s, 1, 90_000, 30_000, Len, "a");
-        Check.That(r is not null && r.Start.TimeMs == 30_000 && r.End.TimeMs == 90_000, "区間 逆順でも開始<終了にそろえる");
+        var r = RangeEditor.Add(s, 1, 90_000, 30_000, Len, "a")!;
+        Check.That(r.Start.TimeMs == 30_000 && r.End.TimeMs == 90_000, "区間 逆順でも開始<終了にそろえる");
         Check.That(RangeEditor.Add(s, 1, 5_000, 5_050, Len) is null, "区間 最小の長さ未満は追加しない");
         var r2 = RangeEditor.Add(s, 1, 500_000, 900_000, Len)!;
         Check.Equal(Len, r2.End.TimeMs, "区間 終了はファイルの長さに収める");
