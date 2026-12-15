@@ -68,10 +68,13 @@ public partial class MainWindow
         return item?.DataContext as MarkRow;
     }
 
-    /// <summary>一覧のマークを押すと、その位置へ即座に移動する（すでに選択中でも移動する）。</summary>
+    /// <summary>一覧のマーク: クリックで表示をその位置へ、ダブルクリックで再生位置をその位置へ移す。</summary>
     private void MarkList_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (RowAt(e.OriginalSource) is { IsEditing: false } row) SeekTo(row.Mark.TimeMs);
+        if (RowAt(e.OriginalSource) is not { IsEditing: false } row) return;
+        // クリック=表示だけ移動、ダブルクリック=再生位置を移動
+        if (e.ClickCount >= 2) SeekTo(row.Mark.TimeMs);
+        else Timeline.CenterOnMs(row.Mark.TimeMs);
     }
 
     /// <summary>右クリックした行を選択してからメニューを出す。行の外なら選択を外し、メニューは出さない。</summary>

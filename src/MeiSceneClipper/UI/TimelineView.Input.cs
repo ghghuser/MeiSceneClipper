@@ -105,6 +105,14 @@ public sealed partial class TimelineView
         UserScrolled?.Invoke();
     }
 
+    /// <summary>表示範囲の中央を、指定の時刻にする（再生位置は変えない）。手で動かしたのと同じ扱い。</summary>
+    public void CenterOnMs(long ms)
+    {
+        Viewport.CenterOn(ms);
+        NotifyViewChanged();
+        UserScrolled?.Invoke();
+    }
+
     /// <summary>横スクロールバー用。表示の左端を指定の時刻へ動かす。</summary>
     public void ScrollToMs(long startMs)
     {

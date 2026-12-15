@@ -133,10 +133,12 @@ public partial class MainWindow
         return (ItemsControl.ContainerFromElement(RangeList, element) as ListBoxItem)?.DataContext as RangeRow;
     }
 
-    /// <summary>一覧の区間を押すと、その開始点へ移動する。</summary>
+    /// <summary>一覧の区間: クリックで表示をその区間の中央へ、ダブルクリックで再生位置を開始点へ移す。</summary>
     private void RangeList_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (RangeRowAt(e.OriginalSource) is { IsEditing: false } row) SeekTo(row.Range.Start.TimeMs);
+        if (RangeRowAt(e.OriginalSource) is not { IsEditing: false } row) return;
+        if (e.ClickCount >= 2) SeekTo(row.Range.Start.TimeMs);
+        else Timeline.CenterOnMs((row.Range.Start.TimeMs + row.Range.End.TimeMs) / 2);
     }
 
     private void RangeList_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e) =>
