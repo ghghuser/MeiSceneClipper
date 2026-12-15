@@ -14,6 +14,7 @@ MarkTests.Run();
 SessionTests.Run();
 TimelineTests.Run();
 RangeTests.Run();
+FadeTests.Run();
 LangTests.Run(root);
 ThemeTests.Run(root);
 return Check.Finish();

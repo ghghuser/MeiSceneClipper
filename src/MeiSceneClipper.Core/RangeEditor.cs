@@ -6,8 +6,8 @@ public static class RangeEditor
     /// <summary>区間の最小の長さ（ミリ秒）。</summary>
     public const long MinLengthMs = 100;
 
-    /// <summary>区間を追加する。範囲は 0〜長さに収める。収めた結果が最小の長さに満たなければ追加せず null。</summary>
-    public static RangeMark? Add(Session s, int fileId, long startMs, long endMs, long lengthMs, string name = "")
+    /// <summary>区間を追加する。範囲は 0〜長さに収める。収めた結果が最小の長さに満たなければ追加せず null。fade があれば、その既定値を付ける。</summary>
+    public static RangeMark? Add(Session s, int fileId, long startMs, long endMs, long lengthMs, string name = "", FadeDefaults? fade = null)
     {
         var a = Math.Clamp(Math.Min(startMs, endMs), 0, Math.Max(0, lengthMs));
         var b = Math.Clamp(Math.Max(startMs, endMs), 0, Math.Max(0, lengthMs));
@@ -20,9 +20,30 @@ public static class RangeEditor
             End = new TimePoint { FileId = fileId, TimeMs = b },
             Name = name,
         };
+        if (fade is not null)
+        {
+            range.FadeMode = FadeModes.Normalize(fade.Mode);
+            range.FadeInSec = FadePlan.ClampSec(fade.InSec);
+            range.FadeOutSec = FadePlan.ClampSec(fade.OutSec);
+        }
         s.Ranges.Add(range);
         Sort(s.Ranges);
         return range;
+    }
+
+    /// <summary>フェードの設定を変える。秒数は 0〜上限に収める。変化したら true。</summary>
+    public static bool SetFade(Session s, int id, string mode, double fadeInSec, double fadeOutSec)
+    {
+        var r = s.Ranges.FirstOrDefault(x => x.Id == id);
+        if (r is null) return false;
+        var m = FadeModes.Normalize(mode);
+        var fadeIn = FadePlan.ClampSec(fadeInSec);
+        var fadeOut = FadePlan.ClampSec(fadeOutSec);
+        if (r.FadeMode == m && Math.Abs(r.FadeInSec - fadeIn) < 1e-9 && Math.Abs(r.FadeOutSec - fadeOut) < 1e-9) return false;
+        r.FadeMode = m;
+        r.FadeInSec = fadeIn;
+        r.FadeOutSec = fadeOut;
+        return true;
     }
 
     public static bool Remove(Session s, int id) => s.Ranges.RemoveAll(r => r.Id == id) > 0;
