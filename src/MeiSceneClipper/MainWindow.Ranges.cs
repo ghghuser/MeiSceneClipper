@@ -39,8 +39,14 @@ public partial class MainWindow
     private void RangeStartHere()
     {
         if (_session is null || !_player.IsOpen) return;
+        RangeStartAt(TakeActionPosition());
+    }
+
+    private void RangeStartAt(long ms)
+    {
+        if (_session is null || !_player.IsOpen) return;
         SideTabs.SelectedItem = RangeTab;
-        _pendingStartMs = _player.PositionMs;
+        _pendingStartMs = ms;
         RangeList.SelectedItem = null;
         Timeline.PendingStartMs = _pendingStartMs;
         Overview.PendingStartMs = _pendingStartMs;
@@ -51,8 +57,13 @@ public partial class MainWindow
     private void RangeEndHere()
     {
         if (_session is null || !_player.IsOpen) return;
+        RangeEndAt(TakeActionPosition());
+    }
+
+    private void RangeEndAt(long position)
+    {
+        if (_session is null || !_player.IsOpen) return;
         SideTabs.SelectedItem = RangeTab;
-        var position = _player.PositionMs;
         if (_pendingStartMs is long start)
         {
             _history.PushRanges(_sessionKey, _session.Ranges);
@@ -138,9 +149,9 @@ public partial class MainWindow
         menu.Items.Add(MenuEntry(Loc.Get("main.menu.rename"), StartRenameRange));
         menu.Items.Add(MenuEntry(Loc.Get("main.range.menu.save"), SaveSelectedRange));
         menu.Items.Add(MenuEntry(Loc.Get("main.range.menu.startHere"), () =>
-            EditSelectedRange((s, id) => RangeEditor.SetStart(s, id, _player.PositionMs), seekToStart: true)));
+            EditSelectedRange((s, id) => RangeEditor.SetStart(s, id, TakeActionPosition()), seekToStart: true)));
         menu.Items.Add(MenuEntry(Loc.Get("main.range.menu.endHere"), () =>
-            EditSelectedRange((s, id) => RangeEditor.SetEnd(s, id, _player.PositionMs, _player.LengthMs))));
+            EditSelectedRange((s, id) => RangeEditor.SetEnd(s, id, TakeActionPosition(), _player.LengthMs))));
         foreach (var (key, arg, delta) in new[]
                  {
                      ("main.range.menu.start.minus", "1", -1_000L), ("main.range.menu.start.minus", "0.1", -100L),

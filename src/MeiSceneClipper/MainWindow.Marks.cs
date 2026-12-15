@@ -17,8 +17,14 @@ public partial class MainWindow
     private void AddMarkHere()
     {
         if (_session is null || !_player.IsOpen) return;
+        AddMarkAt(TakeActionPosition());
+    }
+
+    private void AddMarkAt(long ms)
+    {
+        if (_session is null || !_player.IsOpen) return;
         _history.PushMarks(_sessionKey, _session.Marks);
-        var mark = MarkEditor.Add(_session, _session.Files[0].Id, _player.PositionMs);
+        var mark = MarkEditor.Add(_session, _session.Files[0].Id, ms);
         OnMarksChanged(mark.Id);
     }
 

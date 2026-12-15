@@ -53,9 +53,9 @@
                         </StackPanel>
                     </Grid>
                     <ui:TimelineView x:Name="Timeline" Height="96" />
+                    <ui:TimelineView x:Name="Overview" Height="26" Margin="0,8,0,0" IsOverview="True" />
                     <ScrollBar x:Name="TimeScroll" Orientation="Horizontal" Style="{StaticResource HScrollBar}"
                                Margin="0,4,0,0" Scroll="TimeScroll_Scroll" />
-                    <ui:TimelineView x:Name="Overview" Height="26" Margin="0,8,0,0" IsOverview="True" />
                 </StackPanel>
             </Border>
 
@@ -65,7 +65,8 @@
                     <Button x:Name="OpenButton" Content="{ui:T main.open}" HorizontalAlignment="Left" Click="OpenButton_Click" />
                     <TextBlock x:Name="FileNameText" Text="{ui:T main.noFile}" Style="{StaticResource SubText}"
                                TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
-                    <TextBlock x:Name="TimeText" Text="0:00:00 / 0:00:00" FontSize="32" FontWeight="Light" Margin="0,4,0,14" />
+                    <TextBlock x:Name="TimeText" Text="0:00:00 / 0:00:00" FontSize="32" FontWeight="Light" Margin="0,4,0,2" />
+                    <TextBlock x:Name="ProvisionalText" Style="{StaticResource SubText}" MinHeight="18" Margin="2,0,0,12" />
                     <WrapPanel x:Name="SeekPanel">
                         <Button x:Name="PlayButton" Content="&#xE768;" MinWidth="76"
                                 Style="{StaticResource PrimaryButton}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"

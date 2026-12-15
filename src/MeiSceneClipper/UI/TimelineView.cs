@@ -23,6 +23,7 @@ public sealed partial class TimelineView : FrameworkElement
     private IReadOnlyList<(long Start, long End)> _ranges = Array.Empty<(long, long)>();
     private int? _selectedRange;
     private long? _pendingStartMs;
+    private long? _provisionalMs;
     private double _hoverX = -1;
     private long? _previewMs;
 
@@ -43,6 +44,15 @@ public sealed partial class TimelineView : FrameworkElement
 
     /// <summary>クリック・ドラッグの確定で、移動先の時刻を通知する。</summary>
     public event Action<long>? SeekRequested;
+
+    /// <summary>仮置き（開始・終了・マークをつける前の目印）の位置を指定された。</summary>
+    public event Action<long>? PlaceRequested;
+
+    /// <summary>右クリック。その位置の時刻が渡される。</summary>
+    public event Action<long>? ContextRequested;
+
+    /// <summary>false: クリック=仮置き・ダブルクリック=再生位置の移動。true: その逆。</summary>
+    public bool SwapClicks { get; set; }
 
     /// <summary>Ctrlなしのホイール。引数は、進む向きを正とした目盛り数と、Shiftが押されているか。</summary>
     public event Action<double, bool>? WheelMoved;
@@ -89,6 +99,18 @@ public sealed partial class TimelineView : FrameworkElement
     }
 
     /// <summary>「[」で置いた、まだ終了点が無い開始点。</summary>
+    /// <summary>仮置きの位置。</summary>
+    public long? ProvisionalMs
+    {
+        get => _provisionalMs;
+        set
+        {
+            if (_provisionalMs == value) return;
+            _provisionalMs = value;
+            InvalidateVisual();
+        }
+    }
+
     public long? PendingStartMs
     {
         get => _pendingStartMs;
@@ -196,6 +218,7 @@ public sealed partial class TimelineView : FrameworkElement
             dc.DrawRoundedRectangle(selected ? Res("Brush.Text") : markBrush, null, new Rect(x - 4, RulerHeight + 2, 8, 8), 2, 2);
         }
 
+        DrawProvisional(dc, w, h, overview: false);
         DrawPlayhead(dc, v.MsToX(_positionMs, w), h);
 
         // ドラッグ中は移動先、それ以外はカーソル位置を示す

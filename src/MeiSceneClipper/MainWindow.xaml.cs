@@ -41,6 +41,11 @@ public partial class MainWindow : Window
         Overview.SeekRequested += SeekTo;
         Timeline.ViewChanged += OnTimelineViewChanged;
         Timeline.UserScrolled += OnUserScrolled;
+        Timeline.PlaceRequested += OnTimelinePlace;
+        Overview.PlaceRequested += OnTimelinePlace;
+        Timeline.ContextRequested += ms => ShowTimelineMenu(Timeline, ms);
+        Overview.ContextRequested += ms => ShowTimelineMenu(Overview, ms);
+        ApplyClickMode();
         Timeline.WheelMoved += OnTimelineWheel;
         Overview.WheelMoved += OnTimelineWheel;
         PreviewKeyDown += OnPreviewKeyDown;
@@ -116,6 +121,7 @@ public partial class MainWindow : Window
         var error = _settings.Save(_settingsPath);
         if (error is not null) ShowMessage(Loc.Format("main.err.save", error));
         ApplyTray();
+        ApplyClickMode();
     }
 
     private void ApplyTray()

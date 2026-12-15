@@ -22,6 +22,8 @@ public partial class SettingsWindow : Window
         WheelSeekRadio.IsChecked = settings.Wheel == WheelMode.SeekPosition;
         WheelScrollRadio.IsChecked = settings.Wheel == WheelMode.ScrollView;
         WheelSecondsBox.Text = settings.WheelSeekSeconds.ToString(CultureInfo.InvariantCulture);
+        ClickPlaceRadio.IsChecked = !settings.SwapClicks;
+        ClickSeekRadio.IsChecked = settings.SwapClicks;
         TrayCheck.IsChecked = settings.ShowTrayIcon;
         MinimizeCheck.IsChecked = settings.MinimizeToTray;
         VersionText.Text = Loc.Format("settings.version", Loc.Get("app.name"),
@@ -60,6 +62,12 @@ public partial class SettingsWindow : Window
     private void WheelRadio_Click(object sender, RoutedEventArgs e)
     {
         _settings.Wheel = WheelScrollRadio.IsChecked == true ? WheelMode.ScrollView : WheelMode.SeekPosition;
+        Changed();
+    }
+
+    private void ClickRadio_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.SwapClicks = ClickSeekRadio.IsChecked == true;
         Changed();
     }
 

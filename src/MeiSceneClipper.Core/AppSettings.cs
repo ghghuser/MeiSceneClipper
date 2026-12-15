@@ -35,6 +35,9 @@ public sealed class AppSettings
     /// <summary>前回、区間を保存したフォルダ。</summary>
     public string LastSaveDir { get; set; } = "";
 
+    /// <summary>時間軸のクリックの役割。false=クリックで仮置き・ダブルクリックで再生位置の移動、true=その逆。</summary>
+    public bool SwapClicks { get; set; }
+
     public bool ShowTrayIcon { get; set; } = true;
 
     /// <summary>最小化したとき、タスクバーではなくトレイへ格納する（トレイ表示が有効なときだけ働く）。</summary>
@@ -51,6 +54,7 @@ public sealed class AppSettings
         if (v.TryGetValue("follow", out var fo) && Enum.TryParse<FollowMode>(fo, true, out var fm)) s.Follow = fm;
         if (v.TryGetValue("wheelSeekSeconds", out var sec) && int.TryParse(sec, out var n))
             s.WheelSeekSeconds = Math.Clamp(n, MinWheelSeconds, MaxWheelSeconds);
+        if (v.TryGetValue("swapClicks", out var sw) && bool.TryParse(sw, out var swap)) s.SwapClicks = swap;
         if (v.TryGetValue("showTrayIcon", out var tray) && bool.TryParse(tray, out var show)) s.ShowTrayIcon = show;
         if (v.TryGetValue("minimizeToTray", out var min) && bool.TryParse(min, out var toTray)) s.MinimizeToTray = toTray;
         return s;
@@ -66,6 +70,7 @@ public sealed class AppSettings
         if (LastSaveDir.Length > 0) sb.Append("lastSaveDir=").Append(IniFile.Escape(LastSaveDir)).Append('\n');
         if (Follow != d.Follow) sb.Append("follow=").Append(Follow).Append('\n');
         if (WheelSeekSeconds != d.WheelSeekSeconds) sb.Append("wheelSeekSeconds=").Append(WheelSeekSeconds).Append('\n');
+        if (SwapClicks != d.SwapClicks) sb.Append("swapClicks=").Append(SwapClicks ? "true" : "false").Append('\n');
         if (ShowTrayIcon != d.ShowTrayIcon) sb.Append("showTrayIcon=").Append(ShowTrayIcon ? "true" : "false").Append('\n');
         if (MinimizeToTray != d.MinimizeToTray) sb.Append("minimizeToTray=").Append(MinimizeToTray ? "true" : "false").Append('\n');
         return sb.ToString();

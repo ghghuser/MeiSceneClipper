@@ -29,6 +29,12 @@
         <TextBlock Text="{ui:T settings.wheel.zoomNote}" Style="{StaticResource SubText}" Margin="26,8,0,0"
                    TextWrapping="Wrap" />
 
+        <TextBlock Text="{ui:T settings.section.click}" Style="{StaticResource SectionHeader}" />
+        <RadioButton x:Name="ClickPlaceRadio" GroupName="Click" Content="{ui:T settings.click.place}"
+                     Click="ClickRadio_Click" />
+        <RadioButton x:Name="ClickSeekRadio" GroupName="Click" Content="{ui:T settings.click.seek}"
+                     Click="ClickRadio_Click" />
+
         <TextBlock Text="{ui:T settings.section.tray}" Style="{StaticResource SectionHeader}" />
         <CheckBox x:Name="TrayCheck" Content="{ui:T settings.tray.show}" Click="TrayCheck_Click" />
         <CheckBox x:Name="MinimizeCheck" Content="{ui:T settings.tray.minimize}" Margin="26,4,0,4"

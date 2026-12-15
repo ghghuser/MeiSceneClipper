@@ -56,6 +56,7 @@ public sealed partial class TimelineView
             dc.DrawRoundedRectangle(Tint("Brush.Accent", 0.25), new Pen(Res("Brush.Accent"), 1.5),
                 new Rect(x1, 1.5, Math.Max(4, x2 - x1), h - 3), 3, 3);
         }
+        DrawProvisional(dc, w, h, overview: true);
         DrawPlayhead(dc, v.MsToX(_positionMs, w), h);
     }
 
@@ -101,5 +102,14 @@ public sealed partial class TimelineView
             var x = Math.Round(v.MsToX(p, w)) + 0.5;
             dc.DrawLine(new Pen(Res("Brush.Range"), 2) { DashStyle = DashStyles.Dash }, new Point(x, top), new Point(x, h - 1));
         }
+    }
+
+    /// <summary>仮置きの位置を、破線と時刻の札で示す。</summary>
+    private void DrawProvisional(DrawingContext dc, double w, double h, bool overview)
+    {
+        if (_provisionalMs is not long p || p < Viewport.StartMs || p > Viewport.EndMs) return;
+        var x = Math.Round(Viewport.MsToX(p, w)) + 0.5;
+        dc.DrawLine(new Pen(Res("Brush.Text"), 1.5) { DashStyle = DashStyles.Dash }, new Point(x, overview ? 0 : RulerHeight), new Point(x, h - 1));
+        if (!overview) DrawTimeTag(dc, x, w, p);
     }
 }

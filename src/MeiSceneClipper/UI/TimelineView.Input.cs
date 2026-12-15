@@ -2,19 +2,21 @@ using System.Windows.Input;
 
 namespace MeiSceneClipper.UI;
 
-// クリック・ドラッグで移動、ホイールで拡大縮小（Shift+ホイールで左右スクロール）。
+// クリック（仮置き）・ダブルクリック（再生位置の移動。設定で入れ替え）・ドラッグで位置を選ぶ、ホイールで拡大縮小（Shift+ホイールで左右スクロール）。
 public sealed partial class TimelineView
 {
     /// <summary>マークの近く（この距離px以内）を押したら、そのマークの位置へ吸着する。</summary>
     private const double SnapPx = 6;
 
     private bool _dragging;
+    private bool _doubleClick;
 
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
         if (Viewport.LengthMs <= 0) return;
         _dragging = true;
+        _doubleClick = e.ClickCount >= 2;
         CaptureMouse();
         _previewMs = SnapMs(e.GetPosition(this).X);
         InvalidateVisual();
@@ -38,7 +40,21 @@ public sealed partial class TimelineView
         _previewMs = null;
         ReleaseMouseCapture();
         InvalidateVisual();
-        if (target is long ms) SeekRequested?.Invoke(ms);
+        if (target is long ms)
+        {
+            // 1回目の操作と2回目（ダブルクリック）の操作は、設定で入れ替えられる
+            var seek = _doubleClick != SwapClicks;
+            if (seek) SeekRequested?.Invoke(ms);
+            else PlaceRequested?.Invoke(ms);
+        }
+        e.Handled = true;
+    }
+
+    protected override void OnMouseRightButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseRightButtonUp(e);
+        if (Viewport.LengthMs <= 0) return;
+        ContextRequested?.Invoke(SnapMs(e.GetPosition(this).X));
         e.Handled = true;
     }
 

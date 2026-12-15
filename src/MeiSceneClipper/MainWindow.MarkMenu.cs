@@ -62,8 +62,9 @@ public partial class MainWindow
     {
         var mark = SelectedMark();
         if (mark is null || _session is null || !_player.IsOpen) return;
+        var position = TakeActionPosition();
         _history.PushMarks(_sessionKey, _session.Marks);
-        if (!MarkEditor.SetTime(_session, mark.Id, _player.PositionMs, _player.LengthMs))
+        if (!MarkEditor.SetTime(_session, mark.Id, position, _player.LengthMs))
         {
             _history.DropLast();
             return;

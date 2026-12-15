@@ -127,6 +127,7 @@ public partial class MainWindow
             case Key.OemCloseBrackets when plain: RangeEndHere(); break;
             case Key.S when mods == ModifierKeys.Control: SaveSelectedRange(); break;
             case Key.Z when mods == ModifierKeys.Control: Undo(); break;
+            case Key.Escape when plain && _provisionalMs is not null: SetProvisional(null); break;
             // 拡大縮小はブラウザと同じ: Ctrl + / Ctrl - / Ctrl 0
             case Key.OemPlus or Key.Add when ctrl && !mods.HasFlag(ModifierKeys.Alt): Timeline.Zoom(1.6, ZoomAnchor()); break;
             case Key.OemMinus or Key.Subtract when ctrl && !mods.HasFlag(ModifierKeys.Alt): Timeline.Zoom(1 / 1.6, ZoomAnchor()); break;

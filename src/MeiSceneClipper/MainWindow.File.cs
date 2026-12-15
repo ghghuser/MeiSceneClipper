@@ -115,6 +115,7 @@ public partial class MainWindow
         FileNameText.Text = Path.GetFileName(identity.Path);
         RebuildMarkList(null);
         _pendingStartMs = null;
+        SetProvisional(null);
         RebuildRangeList(null);
         RefreshPlayback();
 
