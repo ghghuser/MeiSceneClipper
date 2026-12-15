@@ -114,6 +114,37 @@ jobs:
           if (-not (Test-Path cut.wav) -or (Get-Item cut.wav).Length -lt 1000) { throw 'FFmpegでカットを出力できない' }
           "FFmpeg OK: cut.wav $((Get-Item cut.wav).Length) bytes"
 
+      # フェード付き保存（区間全体の再エンコード）が、同梱するFFmpegで動くことを形式ごとに確かめる。必要なエンコーダの有無も表示する
+      - name: Check FFmpeg (fade save per format)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $ff = './ffmpeg-cache/ffmpeg.exe'
+          $enc = & $ff -hide_banner -encoders 2>&1 | Out-String
+          foreach ($e in 'libmp3lame','aac','flac','pcm_s16le','libopus','libvorbis') {
+            if ($enc -match "\s$e\s") { "encoder OK: $e" } else { Write-Host "::warning::エンコーダが無い: $e" }
+          }
+          & $ff -hide_banner -y -f lavfi -i "sine=frequency=440:duration=8" -c:a pcm_s16le fsrc.wav
+          $cases = @(
+            @('mp3','libmp3lame','-b:a','128k'),
+            @('m4a','aac','-b:a','96k'),
+            @('flac','flac','-sample_fmt','s16'),
+            @('wav','pcm_s16le')
+          )
+          foreach ($c in $cases) {
+            $ext = $c[0]; $codec = $c[1]; $extra = @($c | Select-Object -Skip 2)
+            & $ff -hide_banner -y -i fsrc.wav -c:a $codec @extra "fs.$ext"
+            if ($LASTEXITCODE -ne 0) { throw "元の形式を作れない: $ext" }
+            & $ff -hide_banner -nostdin -y -ss 1.000 -i "fs.$ext" -t 4.000 -map 0:a:0 -af "afade=t=in:st=0:d=1.000,afade=t=out:st=3.000:d=1.000" -c:a $codec @extra -map_metadata 0 "fo.$ext"
+            if ($LASTEXITCODE -ne 0) { throw "フェード付き保存に失敗: $ext" }
+            $info = & $ff -hide_banner -i "fo.$ext" 2>&1 | Out-String
+            if ($info -notmatch 'Duration: 00:00:0(\d)\.(\d+)') { throw "長さを読み取れない: $ext" }
+            $d = [double]::Parse("$($Matches[1]).$($Matches[2])", [cultureinfo]::InvariantCulture)
+            if ([math]::Abs($d - 4.0) -gt 0.1) { throw "長さが違う: $ext $d 秒" }
+            "fade OK: $ext $d s"
+          }
+          $global:LASTEXITCODE = 0
+
       - name: Assemble portable folder
         shell: pwsh
         run: |

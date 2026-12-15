@@ -126,6 +126,7 @@ public partial class MainWindow
             case Key.OemOpenBrackets when plain: RangeStartHere(); break;
             case Key.OemCloseBrackets when plain: RangeEndHere(); break;
             case Key.S when mods == ModifierKeys.Control: SaveSelectedRange(); break;
+            case Key.S when mods == (ModifierKeys.Control | ModifierKeys.Shift): SaveAllRanges(); break;
             case Key.Z when mods == ModifierKeys.Control: Undo(); break;
             case Key.Escape when plain && _provisionalMs is not null: SetProvisional(null); break;
             // 拡大縮小はブラウザと同じ: Ctrl + / Ctrl - / Ctrl 0

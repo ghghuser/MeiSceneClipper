@@ -105,6 +105,7 @@
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="{Binding TimeText}" FontFamily="Consolas"
                                                        Style="{StaticResource SubText}" Margin="0,0,10,0" VerticalAlignment="Center" />
@@ -148,7 +149,7 @@
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <ListBox x:Name="RangeList" HorizontalContentAlignment="Stretch"
+                            <ListBox x:Name="RangeList" HorizontalContentAlignment="Stretch" SelectionMode="Extended"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                      PreviewMouseLeftButtonDown="RangeList_PreviewMouseLeftButtonDown"
                                      PreviewMouseRightButtonDown="RangeList_PreviewMouseRightButtonDown"
@@ -160,6 +161,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="{Binding TimeText}" FontFamily="Consolas"
                                                        Style="{StaticResource SubText}" Margin="0,0,8,0" VerticalAlignment="Center" />
@@ -192,15 +194,47 @@
                                                     </Style>
                                                 </TextBox.Style>
                                             </TextBox>
+                                            <TextBlock Grid.Column="3" Text="{Binding FadeText}" Style="{StaticResource SubText}"
+                                                       FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center" />
                                         </Grid>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
                             <StackPanel Grid.Row="1" Margin="0,8,0,0">
-                                <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource Panel}" Padding="8,6" Margin="0,0,0,8">
+                                    <StackPanel x:Name="FadePanel" IsEnabled="False">
+                                        <TextBlock Text="{ui:T main.fade.header}" Style="{StaticResource SubText}" FontWeight="SemiBold" />
+                                        <Border CornerRadius="6" ClipToBounds="True" BorderBrush="{DynamicResource Brush.Border}"
+                                                BorderThickness="1" Margin="0,4,0,0" HorizontalAlignment="Left">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button x:Name="FadeInsideButton" Content="{ui:T main.fade.inside}" Style="{StaticResource SegButton}"
+                                                        ToolTip="{ui:T main.fade.inside.tip}" Click="FadeInside_Click" />
+                                                <Button x:Name="FadeOutsideButton" Content="{ui:T main.fade.outside}" Style="{StaticResource SegButton}"
+                                                        ToolTip="{ui:T main.fade.outside.tip}" Click="FadeOutside_Click" />
+                                            </StackPanel>
+                                        </Border>
+                                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                            <TextBlock Text="{ui:T main.fade.in}" VerticalAlignment="Center" />
+                                            <TextBox x:Name="FadeInBox" Width="46" Margin="6,0,2,0" KeyDown="FadeBox_KeyDown" LostFocus="FadeBox_LostFocus" />
+                                            <TextBlock Text="{ui:T main.fade.unit}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{ui:T main.fade.out}" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                            <TextBox x:Name="FadeOutBox" Width="46" Margin="6,0,2,0" KeyDown="FadeBox_KeyDown" LostFocus="FadeBox_LostFocus" />
+                                            <TextBlock Text="{ui:T main.fade.unit}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock x:Name="FadeNote" Style="{StaticResource SubText}" TextWrapping="Wrap"
+                                                   FontSize="11" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <WrapPanel>
                                     <Button x:Name="RangeSaveButton" Content="{ui:T main.range.save}" Style="{StaticResource PrimaryButton}"
-                                            Padding="12,5" FontSize="13" Margin="0" Click="RangeSaveButton_Click" />
-                                </StackPanel>
+                                            Padding="12,5" FontSize="13" Click="RangeSaveButton_Click" />
+                                    <Button x:Name="RangeAutoSaveButton" Content="{ui:T main.range.autoSave}" ToolTip="{ui:T main.range.autoSave.tip}"
+                                            Click="RangeAutoSaveButton_Click" />
+                                    <Button x:Name="RangeBatchButton" Content="{ui:T main.range.batch}" ToolTip="{ui:T main.range.batch.tip}"
+                                            Click="RangeBatchButton_Click" />
+                                    <Button x:Name="SaveCancelButton" Content="{ui:T main.range.cancel}" Visibility="Collapsed"
+                                            Click="SaveCancelButton_Click" />
+                                </WrapPanel>
                                 <TextBlock Text="{ui:T main.range.hint}" Style="{StaticResource SubText}"
                                            TextWrapping="Wrap" FontSize="11" Margin="2,8,0,0" />
                             </StackPanel>

@@ -42,6 +42,42 @@
 
                 </StackPanel>
             </TabItem>
+            <TabItem Header="{ui:T settings.tab.save}">
+                <StackPanel Margin="0,4,0,0" MinHeight="340">
+                    <TextBlock Text="{ui:T settings.section.folder}" Style="{StaticResource SectionHeader}" Margin="0,0,0,4" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="AutoSaveDirBox" IsReadOnly="True" VerticalContentAlignment="Center" />
+                        <Button Grid.Column="1" Content="{ui:T settings.folder.browse}" Margin="8,0,0,0" Click="BrowseFolder_Click" />
+                    </Grid>
+                    <TextBlock Text="{ui:T settings.folder.note}" Style="{StaticResource SubText}" Margin="0,2,0,0" TextWrapping="Wrap" />
+
+                    <TextBlock Text="{ui:T settings.section.name}" Style="{StaticResource SectionHeader}" />
+                    <TextBox x:Name="NameTemplateBox" KeyDown="NameTemplateBox_KeyDown" LostFocus="NameTemplateBox_LostFocus" />
+                    <TextBlock x:Name="NamePreview" Style="{StaticResource SubText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    <TextBlock Text="{ui:T settings.name.note}" Style="{StaticResource SubText}" Margin="0,2,0,0" TextWrapping="Wrap" />
+
+                    <TextBlock Text="{ui:T settings.section.fade}" Style="{StaticResource SectionHeader}" />
+                    <RadioButton x:Name="FadeInsideRadio" GroupName="FadeMode" Content="{ui:T settings.fade.inside}" Click="FadeRadio_Click" />
+                    <RadioButton x:Name="FadeOutsideRadio" GroupName="FadeMode" Content="{ui:T settings.fade.outside}" Click="FadeRadio_Click" />
+                    <StackPanel Orientation="Horizontal" Margin="26,6,0,0">
+                        <TextBlock Text="{ui:T main.fade.in}" VerticalAlignment="Center" />
+                        <TextBox x:Name="FadeInDefaultBox" Width="52" Margin="10,0,6,0" HorizontalContentAlignment="Right"
+                                 KeyDown="FadeDefaultBox_KeyDown" LostFocus="FadeDefaultBox_LostFocus" />
+                        <TextBlock Text="{ui:T main.fade.unit}" VerticalAlignment="Center" />
+                        <TextBlock Text="{ui:T main.fade.out}" Margin="18,0,0,0" VerticalAlignment="Center" />
+                        <TextBox x:Name="FadeOutDefaultBox" Width="52" Margin="10,0,6,0" HorizontalContentAlignment="Right"
+                                 KeyDown="FadeDefaultBox_KeyDown" LostFocus="FadeDefaultBox_LostFocus" />
+                        <TextBlock Text="{ui:T main.fade.unit}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock x:Name="FadeDefaultError" Text="{ui:T settings.err.fade}" Visibility="Collapsed"
+                               Foreground="{DynamicResource Brush.Error}" Margin="26,4,0,0" />
+                    <TextBlock Text="{ui:T settings.fade.note}" Style="{StaticResource SubText}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </TabItem>
             <TabItem Header="{ui:T settings.tab.about}">
                 <StackPanel Margin="0,14,0,0" MinHeight="340">
         <TextBlock x:Name="VersionText" />

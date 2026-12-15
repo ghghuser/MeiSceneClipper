@@ -9,11 +9,10 @@ using MeiSceneClipper.UI;
 
 namespace MeiSceneClipper;
 
-// 区間マーク（切り出し用）: 「[」「]」で指定、一覧と時間軸の帯、右クリックメニュー、無劣化カットの保存（Ctrl+S）。
+// 区間マーク（切り出し用）: 「[」「]」で指定、一覧と時間軸の帯、右クリックメニュー。保存は MainWindow.Save.cs、フェード欄は MainWindow.Fade.cs。
 public partial class MainWindow
 {
     private long? _pendingStartMs;
-    private bool _saving;
     private bool _suppressRangeSelection;
 
     private bool RangesActive => RangeTab.IsSelected;
@@ -34,7 +33,6 @@ public partial class MainWindow
 
     private void RangeStartButton_Click(object sender, RoutedEventArgs e) => RangeStartHere();
     private void RangeEndButton_Click(object sender, RoutedEventArgs e) => RangeEndHere();
-    private void RangeSaveButton_Click(object sender, RoutedEventArgs e) => SaveSelectedRange();
 
     /// <summary>現在位置を、新しい区間の開始点として置く（終了点は「]」で決める）。</summary>
     private void RangeStartHere()
@@ -68,7 +66,7 @@ public partial class MainWindow
         if (_pendingStartMs is long start)
         {
             _history.PushRanges(_sessionKey, _session.Ranges);
-            var range = RangeEditor.Add(_session, _session.Files[0].Id, start, position, _player.LengthMs);
+            var range = RangeEditor.Add(_session, _session.Files[0].Id, start, position, _player.LengthMs, "", _settings.FadeDefaults);
             if (range is null)
             {
                 _history.DropLast();
@@ -90,13 +88,13 @@ public partial class MainWindow
 
     // ---- 一覧 ----
 
-    private void OnRangesChanged(int? selectId)
+    private void OnRangesChanged(int? selectId, IReadOnlyCollection<int>? alsoSelect = null)
     {
-        RebuildRangeList(selectId);
+        RebuildRangeList(selectId, alsoSelect);
         SaveSession();
     }
 
-    private void RebuildRangeList(int? selectId)
+    private void RebuildRangeList(int? selectId, IReadOnlyCollection<int>? alsoSelect = null)
     {
         var ranges = _session?.Ranges ?? new List<RangeMark>();
         var rows = ranges.Select(r => new RangeRow(r)).ToList();
@@ -105,6 +103,9 @@ public partial class MainWindow
         var selected = selectId is int id ? rows.FirstOrDefault(r => r.Range.Id == id) : null;
         RangeList.SelectedItem = selected;
         if (selected is not null) RangeList.ScrollIntoView(selected);
+        if (alsoSelect is not null)
+            foreach (var row in rows.Where(r => alsoSelect.Contains(r.Range.Id) && !RangeList.SelectedItems.Contains(r)))
+                RangeList.SelectedItems.Add(row);
         _suppressRangeSelection = false;
 
         var spans = ranges.Select(r => (r.Start.TimeMs, r.End.TimeMs)).ToList();
@@ -120,6 +121,7 @@ public partial class MainWindow
         int? index = RangeList.SelectedIndex >= 0 ? RangeList.SelectedIndex : null;
         Timeline.SelectedRangeIndex = index;
         Overview.SelectedRangeIndex = index;
+        UpdateFadePanel();
     }
 
     private void RangeList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -141,8 +143,13 @@ public partial class MainWindow
         else Timeline.CenterOnMs((row.Range.Start.TimeMs + row.Range.End.TimeMs) / 2);
     }
 
-    private void RangeList_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e) =>
-        RangeList.SelectedItem = RangeRowAt(e.OriginalSource);
+    /// <summary>右クリックした行が、複数選択の中にあれば選択を保つ。無ければ、その行だけを選ぶ。</summary>
+    private void RangeList_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        var row = RangeRowAt(e.OriginalSource);
+        if (row is null || RangeList.SelectedItems.Contains(row)) return;
+        RangeList.SelectedItem = row;
+    }
 
     // ---- 右クリックメニュー ----
 
@@ -225,125 +232,5 @@ public partial class MainWindow
             return;
         }
         Dispatcher.InvokeAsync(() => OnRangesChanged(SelectedRange()?.Id));
-    }
-
-    // ---- 保存（無劣化カット） ----
-
-    private async void SaveSelectedRange()
-    {
-        if (_saving || _session is null || !_player.IsOpen) return;
-        try
-        {
-            await SaveSelectedRangeAsync();
-        }
-        catch (Exception ex)
-        {
-            CrashLog.Write("MeiSceneClipper.log", $"区間の保存で例外\n{ex}");
-            ShowMessage(Loc.Format("main.range.failed", ex.Message));
-            EndSaving();
-        }
-    }
-
-    private async Task SaveSelectedRangeAsync()
-    {
-        var range = SelectedRange();
-        if (range is null)
-        {
-            ShowMessage(Loc.Get("main.range.needSelect"));
-            return;
-        }
-        if (!FfmpegRunner.Exists)
-        {
-            ShowMessage(Loc.Format("ffmpeg.missing", FfmpegRunner.ExePath));
-            return;
-        }
-
-        var source = _session!.Files[0].Path;
-        var ext = CutPlan.OutputExtension(source);
-        var dialog = new SaveFileDialog
-        {
-            Title = Loc.Get("main.range.dialogTitle"),
-            FileName = CutPlan.SuggestName(Path.GetFileName(source), range.Name, range.Start.TimeMs, range.End.TimeMs) + ext,
-            DefaultExt = ext,
-            AddExtension = true,
-            Filter = $"{ext}|*{ext}",
-            OverwritePrompt = true,
-        };
-        var dir = Directory.Exists(_settings.LastSaveDir) ? _settings.LastSaveDir : Path.GetDirectoryName(source);
-        if (!string.IsNullOrEmpty(dir)) dialog.InitialDirectory = dir;
-        if (dialog.ShowDialog(this) != true) return;
-
-        var output = dialog.FileName;
-        if (string.Equals(Path.GetFullPath(output), Path.GetFullPath(source), StringComparison.OrdinalIgnoreCase))
-        {
-            ShowMessage(Loc.Get("main.range.sameFile"));
-            return;
-        }
-        _settings.LastSaveDir = Path.GetDirectoryName(output) ?? "";
-        ApplySettings();
-
-        _saving = true;
-        RangeSaveButton.IsEnabled = false;
-        ShowOk(Loc.Format("main.range.saving", Path.GetFileName(output)));
-
-        // 書き込み中は別名にし、完了してから本来の名前へ移す（失敗しても既存のファイルを壊さない）
-        var temp = CutPlan.TempPathFor(output);
-        var error = await FfmpegRunner.RunAsync(CutPlan.BuildCutArgs(source, temp, range.Start.TimeMs, range.End.TimeMs));
-        if (error is null)
-        {
-            try
-            {
-                File.Move(temp, output, overwrite: true);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                error = ex.Message;
-            }
-        }
-        if (error is not null)
-        {
-            TryDelete(temp);
-            ShowMessage(Loc.Format("main.range.failed", error));
-        }
-        else
-        {
-            ShowOk(Loc.Format("main.range.saved", output));
-            ShowSavedMenu(output);
-        }
-        EndSaving();
-    }
-
-    /// <summary>保存した結果の表示を右クリックすると、そのファイルのあるフォルダを開く。</summary>
-    private void ShowSavedMenu(string path)
-    {
-        var menu = new ContextMenu();
-        menu.Items.Add(MenuEntry(Loc.Get("main.range.openFolder"), () => OpenInExplorer(path)));
-        MessageText.ContextMenu = menu;
-    }
-
-    private void OpenInExplorer(string path)
-    {
-        try
-        {
-            // エクスプローラーで、保存したファイルを選んだ状態で開く（無ければフォルダだけ）
-            var arg = File.Exists(path) ? $"/select,\"{path}\"" : $"\"{Path.GetDirectoryName(path)}\"";
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", arg) { UseShellExecute = false });
-        }
-        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
-        {
-            ShowMessage(Loc.Format("main.range.failed", ex.Message));
-        }
-    }
-
-    private void EndSaving()
-    {
-        _saving = false;
-        RangeSaveButton.IsEnabled = true;
-    }
-
-    private static void TryDelete(string path)
-    {
-        try { File.Delete(path); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 }

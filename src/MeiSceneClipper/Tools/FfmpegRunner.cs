@@ -67,7 +67,7 @@ internal static class FfmpegRunner
         return Loc.Format("ffmpeg.failed", process.ExitCode, tail.LastOrDefault() ?? "");
     }
 
-    private static void TryKill(Process p)
+    internal static void TryKill(Process p)
     {
         try { if (!p.HasExited) p.Kill(true); }
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }

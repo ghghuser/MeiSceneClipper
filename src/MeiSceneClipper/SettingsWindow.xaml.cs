@@ -26,6 +26,7 @@ public partial class SettingsWindow : Window
         ClickSeekRadio.IsChecked = settings.SwapClicks;
         TrayCheck.IsChecked = settings.ShowTrayIcon;
         MinimizeCheck.IsChecked = settings.MinimizeToTray;
+        InitSaveTab();
         VersionText.Text = Loc.Format("settings.version", Loc.Get("app.name"),
             System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "?");
         LicenseBox.Text = ReadResource("LICENSE.txt") + "\n\n" + ReadResource("ThirdPartyNotices.txt");
