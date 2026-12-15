@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using Microsoft.Win32;
 using MeiSceneClipper.Core;
 using MeiSceneClipper.Tools;
+using MeiSceneClipper.UI;
 
 namespace MeiSceneClipper;
 
