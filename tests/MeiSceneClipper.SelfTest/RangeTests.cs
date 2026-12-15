@@ -42,9 +42,9 @@ internal static class RangeTests
         Check.That(args.Contains("copy") && !args.Contains("libmp3lame"), "カット 再エンコードしない");
         Check.Equal(".m4a", CutPlan.OutputExtension("x.MP4"), "拡張子 mp4は.m4a");
         Check.Equal(".flac", CutPlan.OutputExtension("x.flac"), "拡張子 音声は元のまま");
-        Check.Equal("a_サビ", CutPlan.SuggestName("a.mp3", "サビ", 3), "名前 区間名を使う");
-        Check.Equal("a_03", CutPlan.SuggestName("a.mp3", "", 3), "名前 区間名が無ければ連番");
-        Check.Equal("a_ab", CutPlan.SuggestName("a.mp3", "a/b:?", 1), "名前 使えない文字を除く");
+        Check.Equal("a_サビ_00h01m05s-00h02m30s", CutPlan.SuggestName("a.mp3", "サビ", 65_900, 150_000), "名前 タイトル・区間名・時刻");
+        Check.Equal("a_01h00m00s-01h00m01s", CutPlan.SuggestName("a.mp3", "", 3_600_000, 3_601_999), "名前 区間名が無ければタイトルと時刻だけ");
+        Check.Equal("a_ab_00h00m00s-00h00m01s", CutPlan.SuggestName("a.mp3", "a/b:?", 0, 1_000), "名前 使えない文字を除く");
         Check.Equal(Path.Combine("/tmp/o", "x.part.mp3"), CutPlan.TempPathFor(Path.Combine("/tmp/o", "x.mp3")), "一時ファイル名");
     }
 }

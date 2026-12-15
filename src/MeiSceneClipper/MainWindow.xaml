@@ -54,7 +54,7 @@
                     </Grid>
                     <ui:TimelineView x:Name="Timeline" Height="96" />
                     <ui:TimelineView x:Name="Overview" Height="26" Margin="0,8,0,0" IsOverview="True" />
-                    <ScrollBar x:Name="TimeScroll" Orientation="Horizontal" Style="{StaticResource HScrollBar}"
+                    <ScrollBar x:Name="TimeScroll" Orientation="Horizontal" Visibility="Hidden" Style="{StaticResource HScrollBar}"
                                Margin="0,4,0,0" Scroll="TimeScroll_Scroll" />
                 </StackPanel>
             </Border>
@@ -72,8 +72,13 @@
                                 Style="{StaticResource PrimaryButton}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                 FontSize="20" ToolTip="{ui:T main.play.tip}" Click="PlayButton_Click" />
                     </WrapPanel>
-                    <Button x:Name="AddMarkButton" Content="{ui:T main.mark.add}" HorizontalAlignment="Left"
-                            Click="AddMarkButton_Click" />
+                    <WrapPanel>
+                        <Button x:Name="AddMarkButton" Content="{ui:T main.mark.add}" Click="AddMarkButton_Click" />
+                        <Button x:Name="RangeStartButton" Content="{ui:T main.range.start}" ToolTip="{ui:T main.range.start.tip}"
+                                Click="RangeStartButton_Click" />
+                        <Button x:Name="RangeEndButton" Content="{ui:T main.range.end}" ToolTip="{ui:T main.range.end.tip}"
+                                Click="RangeEndButton_Click" />
+                    </WrapPanel>
                     <TextBlock x:Name="MessageText" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,4,0,0" />
                 </StackPanel>
             </Border>
@@ -193,10 +198,6 @@
                             </ListBox>
                             <StackPanel Grid.Row="1" Margin="0,8,0,0">
                                 <StackPanel Orientation="Horizontal">
-                                    <Button x:Name="RangeStartButton" Content="{ui:T main.range.start}" Style="{StaticResource SmallButton}"
-                                            Margin="0,0,6,0" Click="RangeStartButton_Click" />
-                                    <Button x:Name="RangeEndButton" Content="{ui:T main.range.end}" Style="{StaticResource SmallButton}"
-                                            Margin="0,0,6,0" Click="RangeEndButton_Click" />
                                     <Button x:Name="RangeSaveButton" Content="{ui:T main.range.save}" Style="{StaticResource PrimaryButton}"
                                             Padding="12,5" FontSize="13" Margin="0" Click="RangeSaveButton_Click" />
                                 </StackPanel>

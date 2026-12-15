@@ -48,14 +48,24 @@ public static class CutPlan
         return cleaned;
     }
 
-    /// <summary>既定のファイル名（拡張子なし）。{元ファイル名}_{区間名}。区間名が無ければ連番（2桁）。</summary>
-    public static string SuggestName(string sourceFileName, string rangeName, int number)
+    /// <summary>
+    /// 既定のファイル名（拡張子なし）。{元のタイトル}_{区間名（あれば）}_{開始}-{終了}。
+    /// 時刻は 00h01m05s のように、時・分・秒（切り捨て）。
+    /// </summary>
+    public static string SuggestName(string sourceFileName, string rangeName, long startMs, long endMs)
     {
         var baseName = Sanitize(Path.GetFileNameWithoutExtension(sourceFileName));
         if (baseName.Length == 0) baseName = "audio";
         var part = Sanitize(rangeName);
-        if (part.Length == 0) part = number.ToString("00", CultureInfo.InvariantCulture);
-        return $"{baseName}_{part}";
+        var times = $"{TimeToken(startMs)}-{TimeToken(endMs)}";
+        return part.Length == 0 ? $"{baseName}_{times}" : $"{baseName}_{part}_{times}";
+    }
+
+    /// <summary>ファイル名用の時刻（例: 01h05m30s）。</summary>
+    public static string TimeToken(long ms)
+    {
+        var total = Math.Max(0, ms) / 1000;
+        return string.Create(CultureInfo.InvariantCulture, $"{total / 3600:00}h{total / 60 % 60:00}m{total % 60:00}s");
     }
 
     /// <summary>書き込み途中のファイル名。完了したら本来の名前へ移す（失敗しても本来のファイルを壊さない）。</summary>

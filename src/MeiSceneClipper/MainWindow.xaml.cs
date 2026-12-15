@@ -99,6 +99,7 @@ public partial class MainWindow : Window
     /// <summary>原因の近くに赤字（または黄字）で出す。ポップアップは出さない。</summary>
     private void ShowMessage(string text, bool warning = false)
     {
+        MessageText.ContextMenu = null;
         MessageText.Text = text;
         MessageText.Foreground = (Brush)FindResource(warning ? "Brush.Warn" : "Brush.Error");
         MessageText.Visibility = Visibility.Visible;
@@ -106,6 +107,7 @@ public partial class MainWindow : Window
 
     private void ClearMessage()
     {
+        MessageText.ContextMenu = null;
         MessageText.Text = "";
         MessageText.Visibility = Visibility.Collapsed;
     }

@@ -24,6 +24,7 @@ public partial class MainWindow
 
     private void ShowOk(string text)
     {
+        MessageText.ContextMenu = null;
         MessageText.Text = text;
         MessageText.Foreground = (Brush)FindResource("Brush.Ok"); // 緑=動作中・成功
         MessageText.Visibility = Visibility.Visible;
@@ -260,7 +261,7 @@ public partial class MainWindow
         var dialog = new SaveFileDialog
         {
             Title = Loc.Get("main.range.dialogTitle"),
-            FileName = CutPlan.SuggestName(Path.GetFileName(source), range.Name, _session.Ranges.IndexOf(range) + 1) + ext,
+            FileName = CutPlan.SuggestName(Path.GetFileName(source), range.Name, range.Start.TimeMs, range.End.TimeMs) + ext,
             DefaultExt = ext,
             AddExtension = true,
             Filter = $"{ext}|*{ext}",
@@ -305,8 +306,31 @@ public partial class MainWindow
         else
         {
             ShowOk(Loc.Format("main.range.saved", output));
+            ShowSavedMenu(output);
         }
         EndSaving();
+    }
+
+    /// <summary>保存した結果の表示を右クリックすると、そのファイルのあるフォルダを開く。</summary>
+    private void ShowSavedMenu(string path)
+    {
+        var menu = new ContextMenu();
+        menu.Items.Add(MenuEntry(Loc.Get("main.range.openFolder"), () => OpenInExplorer(path)));
+        MessageText.ContextMenu = menu;
+    }
+
+    private void OpenInExplorer(string path)
+    {
+        try
+        {
+            // エクスプローラーで、保存したファイルを選んだ状態で開く（無ければフォルダだけ）
+            var arg = File.Exists(path) ? $"/select,\"{path}\"" : $"\"{Path.GetDirectoryName(path)}\"";
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", arg) { UseShellExecute = false });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            ShowMessage(Loc.Format("main.range.failed", ex.Message));
+        }
     }
 
     private void EndSaving()
